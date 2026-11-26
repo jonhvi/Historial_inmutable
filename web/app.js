@@ -71,6 +71,9 @@ function renderizar() {
     cadena.forEach(function (b, i) {
         if (filtro !== "" && !b.paciente.toLowerCase().includes(filtro)) { return; }
         mostrados++;
+        if (b.indice === 0) { return; }
+        const ultimo = cadena[cadena.length - 1];
+        const nuevoIndice = (!ultimo || ultimo.indice < 1) ? 1 : ultimo.indice + 1;
 
         const aclaracion = esAclaracion(b);
         const tarjeta = document.createElement("div");

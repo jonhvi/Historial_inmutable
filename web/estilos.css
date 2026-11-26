@@ -22,3 +22,4 @@ button:disabled { background: #374151; color: #9ca3af; cursor: not-allowed; }
 #mensaje-importacion { margin: 10px 0 0; }
 .fila-cadena { scrollbar-color: #4b5563 #1f2937; }
 .bloque-aclaracion { background: #1e3a5f; border-color: #3b82f6; }
+.encabezado-titulo {   display: flex;   align-items: center;   gap: 12px;   margin-bottom: 16px;}.encabezado-titulo h1 {   margin: 0;}.logo-titulo {   width: 48px;   height: 48px;   border-radius: 50%;   object-fit: cover;   background: #ffffff;}
