@@ -1,72 +1,141 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Historial Clínico Inmutable</title>
-    <link rel="stylesheet" href="estilos.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Historial Clínico Inmutable</title>
+  <link rel="stylesheet" href="estilos.css">
 </head>
 <body>
+  <div class="contenedor-principal">
+    <!-- Cabecera institucional tipo Historia Clínica -->
     <header class="encabezado-titulo">
-       <img src="../assets/icono.webp" alt="Logo Historial Clínico" class="logo-titulo">
-        <h1>Historial Clínico Inmutable</h1>
+      <div class="encabezado-identidad">
+        <img src="../assets/icono.webp" alt="Logo Historial Clínico" class="logo-clinica">
+        <div>
+          <span class="subtitulo-institucional">Registro Médico Verificable · Cadena SHA-256</span>
+          <h1>Historial Clínico Inmutable</h1>
+        </div>
+      </div>
+      <div class="encabezado-meta">
+        <span class="etiqueta-ficha">H.C.I. · SISTEMA DE INTEGRIDAD</span>
+        <span class="fecha-sistema">Formato Clínico Digital</span>
+      </div>
     </header>
 
-    <section id="pantalla-acceso" class="panel">
-        <h2>Acceso al sistema</h2>
-        
-        <div>
-            <h3>Registrarse</h3>
-            <input type="text" id="reg-usuario" placeholder="Crear usuario">
-            <input type="password" id="reg-clave" placeholder="Crear contraseña">
-            <button type="button" id="boton-registrar">Registrarse</button>
+    <!-- Pantalla de acceso -->
+    <section id="pantalla-acceso" class="panel panel-acceso">
+      <div class="titulo-pestana">ACCESO AL SISTEMA</div>
+      <p class="descripcion-acceso">Inicie sesión o registre un operador local para consultar y emitir bloques clínicos.</p>
+
+      <div class="grid-acceso">
+        <div class="caja-ficha">
+          <span class="etiqueta-seccion">NUEVO OPERADOR</span>
+          <h3>Registrarse</h3>
+          <label for="reg-usuario">Usuario</label>
+          <input type="text" id="reg-usuario" placeholder="Ej. dr.ruiz">
+          <label for="reg-clave">Clave de acceso</label>
+          <input type="password" id="reg-clave" placeholder="Contraseña">
+          <button type="button" id="boton-registrar" class="btn-secundario">Registrar usuario</button>
         </div>
 
-        <div>
-            <h3>Iniciar sesión</h3>
-            <input type="text" id="login-usuario" placeholder="Usuario">
-            <input type="password" id="login-clave" placeholder="Contraseña">
-            <button type="button" id="boton-login">Entrar</button>
+        <div class="caja-ficha">
+          <span class="etiqueta-seccion">INGRESO AUTORIZADO</span>
+          <h3>Iniciar sesión</h3>
+          <label for="login-usuario">Usuario</label>
+          <input type="text" id="login-usuario" placeholder="Ingrese su usuario">
+          <label for="login-clave">Clave de acceso</label>
+          <input type="password" id="login-clave" placeholder="Contraseña">
+          <button type="button" id="boton-login" class="btn-primario">Entrar al sistema</button>
         </div>
+      </div>
 
-        <p id="mensaje-acceso"></p>
+      <p id="mensaje-acceso" class="mensaje-estado"></p>
     </section>
 
+    <!-- Aplicación privada -->
     <main id="app-privada" style="display: none;">
-        <div class="panel">
-            <p id="usuario-activo"></p>
-            <button type="button" id="boton-logout">Cerrar sesión</button>
-            <input type="text" id="buscador" placeholder="Buscar por paciente...">
-            
-            <div id="estado"></div>
-
-            <div class="acciones">
-                <input type="text" id="nuevo-paciente" placeholder="Nombre del paciente">
-                <input type="text" id="nuevo-diagnostico" placeholder="Diagnóstico">
-                <input type="text" id="nuevo-tratamiento" placeholder="Médico / Tratamiento">
-                <button type="button" id="boton-agregar">Agregar consulta</button>
-            </div>
-
-            <div class="acciones">
-                <label for="archivo-excel">Cargar consultas desde Excel:</label>
-                <input type="file" id="archivo-excel" accept=".xlsx,.xls">
-                <button type="button" id="boton-descargar" disabled>Descargar cadena.json</button>
-            </div>
-
-            <p id="mensaje-importacion"></p>
+      <!-- Barra superior: Buscador + Sesión -->
+      <section class="barra-superior panel">
+        <div class="grupo-busqueda">
+          <label for="buscador" class="etiqueta-inline">Buscador</label>
+          <input type="text" id="buscador" placeholder="Filtrar por paciente, cédula, diagnóstico, tratamiento o hash...">
         </div>
 
-        <div class="fila-cadena" id="fila-cadena"></div>
-
-        <div id="detalle">
-            <h2>Detalle del bloque</h2>
-            <div id="contenido-detalle">Haz clic en un bloque para ver sus datos y hashes completos.</div>
+        <div class="grupo-sesion">
+          <span id="usuario-activo" class="badge-usuario"></span>
+          <button type="button" id="boton-logout" class="btn-peligro">Cerrar sesión</button>
         </div>
+      </section>
+
+      <!-- Estado de integridad de la cadena -->
+      <div id="estado" class="banner-estado"></div>
+
+      <!-- Formulario estilo Ficha Hospitalaria / Patología -->
+      <section class="ficha-clinica panel">
+        <div class="ficha-cabecera">
+          <div>
+            <span class="titulo-pestana">HISTORIA CLÍNICA · NUEVO BLOQUE</span>
+            <p class="nota-ficha">Nota: Cada registro genera un bloque encadenado por hash SHA-256. Las correcciones quedan registradas como notas aclaratorias.</p>
+          </div>
+          <div class="placa-id">
+            <span>PLACA DE IDENTIFICACIÓN</span>
+            <strong>REGISTRO INMUTABLE</strong>
+          </div>
+        </div>
+
+        <!-- Sección 1: Identificación del paciente -->
+        <div class="grid-ficha-superior">
+          <div class="campo-ficha">
+            <span class="etiqueta-seccion">CÉDULA DE IDENTIDAD N°</span>
+            <input type="text" id="nueva-cedula" placeholder="Ej. V-24.567.890">
+          </div>
+          <div class="campo-ficha">
+            <span class="etiqueta-seccion">APELLIDOS Y NOMBRES DEL PACIENTE</span>
+            <input type="text" id="nuevo-paciente" placeholder="Ej. Ana Pérez">
+          </div>
+        </div>
+
+        <!-- Sección 2: Diagnóstico y Tratamiento -->
+        <div class="grid-ficha-cuerpo">
+          <div class="campo-ficha area-cuadricula">
+            <span class="etiqueta-seccion">DIAGNÓSTICO CLÍNICO DE ADMISIÓN</span>
+            <textarea id="nuevo-diagnostico" rows="4" placeholder="Describa el diagnóstico clínico, hallazgos principales o patología..."></textarea>
+          </div>
+
+          <div class="campo-ficha area-cuadricula">
+            <span class="etiqueta-seccion">INTERVENCIÓN O TRATAMIENTO INDICADO</span>
+            <textarea id="nuevo-tratamiento" rows="4" placeholder="Indique medicación, reposo, estudios o conducta terapéutica..."></textarea>
+          </div>
+        </div>
+
+        <div class="ficha-pie">
+          <span class="firma-linea">Firma / Sello Digital del Médico Tratante</span>
+          <button type="button" id="boton-agregar" class="btn-primario">Emitir y sellar bloque clínico</button>
+        </div>
+      </section>
+
+      <!-- Zona de Cadena de Bloques -->
+      <section class="zona-cadena">
+        <div class="zona-cadena-encabezado">
+          <h2>Cadena de Bloques Clínicos</h2>
+          <span>Seleccione cualquier bloque para inspeccionar su desglose criptográfico o registrar una corrección</span>
+        </div>
+        <div id="lista-bloques" class="grid-bloques"></div>
+      </section>
+
+      <!-- Panel inferior: Desglose al seleccionar el hash -->
+      <section class="panel-desglose panel">
+        <div class="titulo-pestana">DESGLOSE DEL BLOQUE Y VERIFICACIÓN DE HASH</div>
+        <div id="desglose-hash" class="contenido-desglose">
+          <p class="placeholder-desglose">Seleccione un bloque de la cadena superior para visualizar el desglose completo de sus campos, timestamp, hash actual y hash anterior.</p>
+        </div>
+      </section>
     </main>
+  </div>
 
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
-    <script src="datos.js"></script>
-    <script src="app.js"></script>
-    <script src="auth.js"></script>
+  <script src="datos.js"></script>
+  <script src="auth.js"></script>
+  <script src="app.js"></script>
 </body>
 </html>

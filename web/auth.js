@@ -1,60 +1,137 @@
-const seccionAcceso = document.getElementById("pantalla-acceso");
-const appPrivada = document.getElementById("app-privada");
-const mensajeAcceso = document.getElementById("mensaje-acceso");
-const usuarioActivo = document.getElementById("usuario-activo");
+const CLAVE_USUARIOS = "hci_usuarios_locales_v1";
+const CLAVE_SESION = "hci_sesion_activa_v1";
 
-function mostrarSistema(nombreUsuario) {
-    seccionAcceso.style.display = "none";
-    appPrivada.style.display = "block";
-    usuarioActivo.textContent = "Sesión iniciada como: " + nombreUsuario;
+function obtenerUsuarios() {
+  try {
+    const raw = localStorage.getItem(CLAVE_USUARIOS);
+    return raw ? JSON.parse(raw) : [];
+  } catch (e) {
+    return [];
+  }
 }
 
-function mostrarAcceso(textoAviso = "") {
-    appPrivada.style.display = "none";
-    seccionAcceso.style.display = "block";
-    mensajeAcceso.textContent = textoAviso;
+function guardarUsuarios(lista) {
+  localStorage.setItem(CLAVE_USUARIOS, JSON.stringify(lista));
 }
 
-document.getElementById("boton-registrar").addEventListener("click", () => {
-    const usuario = document.getElementById("reg-usuario").value.trim();
-    const clave = document.getElementById("reg-clave").value;
+function obtenerUsuarioActivo() {
+  return localStorage.getItem(CLAVE_SESION) || "";
+}
 
-    if (!usuario || !clave) {
-        mensajeAcceso.textContent = "Escribe un usuario y una contraseña para registrarte.";
+function establecerUsuarioActivo(usuario) {
+  if (usuario) {
+    localStorage.setItem(CLAVE_SESION, usuario);
+  } else {
+    localStorage.removeItem(CLAVE_SESION);
+  }
+}
+
+async function hashTextoSHA256(texto) {
+  const datos = new TextEncoder().encode(texto);
+  const buffer = await crypto.subtle.digest("SHA-256", datos);
+  return Array.from(new Uint8Array(buffer))
+    .map((b) => b.toString(16).padStart(2, "0"))
+    .join("");
+}
+
+function mostrarMensajeAcceso(texto, esError = false) {
+  const el = document.getElementById("mensaje-acceso");
+  if (!el) return;
+  el.textContent = texto;
+  el.style.color = esError ? "#842029" : "#0f5132";
+}
+
+function actualizarVistaSesion() {
+  const pantallaAcceso = document.getElementById("pantalla-acceso");
+  const appPrivada = document.getElementById("app-privada");
+  const etiquetaUsuario = document.getElementById("usuario-activo");
+  const usuario = obtenerUsuarioActivo();
+
+  if (usuario) {
+    if (pantallaAcceso) pantallaAcceso.style.display = "none";
+    if (appPrivada) appPrivada.style.display = "block";
+    if (etiquetaUsuario) etiquetaUsuario.textContent = `Operador: ${usuario}`;
+    if (typeof iniciarAppClinica === "function") {
+      iniciarAppClinica();
+    }
+  } else {
+    if (pantallaAcceso) pantallaAcceso.style.display = "block";
+    if (appPrivada) appPrivada.style.display = "none";
+    if (etiquetaUsuario) etiquetaUsuario.textContent = "";
+  }
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  const btnRegistrar = document.getElementById("boton-registrar");
+  const btnLogin = document.getElementById("boton-login");
+  const btnLogout = document.getElementById("boton-logout");
+
+  if (btnRegistrar) {
+    btnRegistrar.addEventListener("click", async () => {
+      const usuario = (document.getElementById("reg-usuario")?.value || "").trim();
+      const clave = document.getElementById("reg-clave")?.value || "";
+
+      if (!usuario || !clave) {
+        mostrarMensajeAcceso("Complete usuario y clave para registrarse.", true);
         return;
-    }
+      }
 
-    localStorage.setItem("hcm_usuario", usuario);
-    localStorage.setItem("hcm_clave", clave);
-    mensajeAcceso.textContent = "Usuario registrado. Ahora puedes iniciar sesión.";
-});
-
-document.getElementById("boton-login").addEventListener("click", () => {
-    const usuario = document.getElementById("login-usuario").value.trim();
-    const clave = document.getElementById("login-clave").value;
-    const usuarioGuardado = localStorage.getItem("hcm_usuario");
-    const claveGuardada = localStorage.getItem("hcm_clave");
-
-    if (!usuarioGuardado) {
-        mensajeAcceso.textContent = "No hay ningún usuario registrado todavía.";
+      const usuarios = obtenerUsuarios();
+      const existe = usuarios.some((u) => u.usuario.toLowerCase() === usuario.toLowerCase());
+      if (existe) {
+        mostrarMensajeAcceso("Ese nombre de usuario ya existe en este navegador.", true);
         return;
-    }
+      }
 
-    if (usuario === usuarioGuardado && clave === claveGuardada) {
-        localStorage.setItem("hcm_sesion_activa", usuario);
-        mensajeAcceso.textContent = "";
-        mostrarSistema(usuario);
-    } else {
-        mensajeAcceso.textContent = "Usuario o contraseña incorrectos.";
-    }
+      const claveHash = await hashTextoSHA256(clave);
+      usuarios.push({
+        usuario,
+        claveHash,
+        creadoEn: new Date().toISOString()
+      });
+      guardarUsuarios(usuarios);
+
+      document.getElementById("reg-usuario").value = "";
+      document.getElementById("reg-clave").value = "";
+      mostrarMensajeAcceso(`Usuario "${usuario}" registrado localmente.`);
+    });
+  }
+
+  if (btnLogin) {
+    btnLogin.addEventListener("click", async () => {
+      const usuario = (document.getElementById("login-usuario")?.value || "").trim();
+      const clave = document.getElementById("login-clave")?.value || "";
+
+      if (!usuario || !clave) {
+        mostrarMensajeAcceso("Ingrese usuario y clave.", true);
+        return;
+      }
+
+      const usuarios = obtenerUsuarios();
+      const claveHash = await hashTextoSHA256(clave);
+      const encontrado = usuarios.find(
+        (u) => u.usuario.toLowerCase() === usuario.toLowerCase() && u.claveHash === claveHash
+      );
+
+      if (!encontrado) {
+        mostrarMensajeAcceso("Credenciales inválidas.", true);
+        return;
+      }
+
+      establecerUsuarioActivo(encontrado.usuario);
+      document.getElementById("login-usuario").value = "";
+      document.getElementById("login-clave").value = "";
+      mostrarMensajeAcceso("");
+      actualizarVistaSesion();
+    });
+  }
+
+  if (btnLogout) {
+    btnLogout.addEventListener("click", () => {
+      establecerUsuarioActivo("");
+      actualizarVistaSesion();
+    });
+  }
+
+  actualizarVistaSesion();
 });
-
-document.getElementById("boton-logout").addEventListener("click", () => {
-    localStorage.removeItem("hcm_sesion_activa");
-    mostrarAcceso("Sesión cerrada.");
-});
-
-const sesionPrevia = localStorage.getItem("hcm_sesion_activa");
-if (sesionPrevia) {
-    mostrarSistema(sesionPrevia);
-}

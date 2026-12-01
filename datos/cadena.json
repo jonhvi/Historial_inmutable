@@ -7,5 +7,88 @@
     "tratamiento": "-",
     "hash_anterior": "0",
     "hash": "d1416e0c103ed8894ac1cb04e9ac90dca82db20d8243c46f2aa2584797c6ec78"
+  },
+  {
+    "indice": 1,
+    "fecha": "2026-12-01 12:29:24",
+    "paciente": "Ana Pérez",
+    "diagnostico": "Gripe",
+    "tratamiento": "Dr. Ruiz - Reposo e hidratación",
+    "hash_anterior": "d1416e0c103ed8894ac1cb04e9ac90dca82db20d8243c46f2aa2584797c6ec78",
+    "hash": "ab69ed4d78e53e557bfed841c23ef75c36543a5deaae8820d3fbea27166776f1"
+  },
+  {
+    "indice": 2,
+    "fecha": "2026-12-01 12:29:24",
+    "paciente": "Luis Gómez",
+    "diagnostico": "Asma leve",
+    "tratamiento": "Dra. Salas - Inhalador",
+    "hash_anterior": "ab69ed4d78e53e557bfed841c23ef75c36543a5deaae8820d3fbea27166776f1",
+    "hash": "4b505b159ab49a8691db64f8c3fc7f4b0b88cd95a2ebe2e63f66389b5b5e72e6"
+  },
+  {
+    "indice": 3,
+    "fecha": "2026-12-01 12:29:24",
+    "paciente": "María Torres",
+    "diagnostico": "Hipertensión",
+    "tratamiento": "Dr. Ruiz - Control mensual",
+    "hash_anterior": "4b505b159ab49a8691db64f8c3fc7f4b0b88cd95a2ebe2e63f66389b5b5e72e6",
+    "hash": "26f6d8218c28b0f380d99e003adcea2df4303410605e45afa0394be5b8ba39c7"
+  },
+  {
+    "indice": 4,
+    "fecha": "2026-12-01 12:29:24",
+    "paciente": "Jesus Muñoz",
+    "diagnostico": "Gripe",
+    "tratamiento": "Dr. Ruiz - Reposo e hidratación",
+    "hash_anterior": "26f6d8218c28b0f380d99e003adcea2df4303410605e45afa0394be5b8ba39c7",
+    "hash": "ee13af338f833fe91e408a1898287688c90205c92eea466d5183530c425e6774"
+  },
+  {
+    "indice": 5,
+    "fecha": "2026-12-01 12:29:24",
+    "paciente": "Antoni Mendes",
+    "diagnostico": "Asma leve",
+    "tratamiento": "Dra. Salas - Inhalador",
+    "hash_anterior": "ee13af338f833fe91e408a1898287688c90205c92eea466d5183530c425e6774",
+    "hash": "63c7759849860429c3f3c8472b9e1cd45a2e1d0ab1111f6a75a03f97a1d452d0"
+  },
+  {
+    "indice": 6,
+    "fecha": "2026-12-01 12:29:24",
+    "paciente": "Carlos Cabello",
+    "diagnostico": "Hipertensión",
+    "tratamiento": "Dr. Ruiz - Control mensual",
+    "hash_anterior": "63c7759849860429c3f3c8472b9e1cd45a2e1d0ab1111f6a75a03f97a1d452d0",
+    "hash": "89147f9b7f980cd1775419e7a0b10c4a33195e9478f1152ded7cd08e53a9f2e7"
+  },
+  {
+    "indice": 7,
+    "fecha": "2026-12-01 12:29:24",
+    "paciente": "Antonietea Mejica",
+    "diagnostico": "Gripe",
+    "tratamiento": "Dr. Ruiz - Reposo e hidratación",
+    "hash_anterior": "89147f9b7f980cd1775419e7a0b10c4a33195e9478f1152ded7cd08e53a9f2e7",
+    "hash": "8c7c4e3601cb8bbbb47403704189891a787fdbb3257ba5c5e38d1045317b026e"
+  },
+  {
+    "indice": 8,
+    "fecha": "2026-12-01 12:29:24",
+    "paciente": "Mauricio Lopez",
+    "diagnostico": "Asma leve",
+    "tratamiento": "Dra. Salas - Inhalador",
+    "hash_anterior": "8c7c4e3601cb8bbbb47403704189891a787fdbb3257ba5c5e38d1045317b026e",
+    "hash": "8b0987d68e6ad0656c8767f2d8fbab3cab7e1b9bd581bc52413a0c4e2e0df658"
+  },
+  {
+    "indice": 9,
+    "fecha": "2026-12-01 12:29:38",
+    "paciente": "Luis Gómez",
+    "diagnostico": "sdfsfsfsfdsv",
+    "tratamiento": "yo",
+    "hash_anterior": "8b0987d68e6ad0656c8767f2d8fbab3cab7e1b9bd581bc52413a0c4e2e0df658",
+    "tipo": "aclaracion",
+    "referencia_bloque": 2,
+    "hash": "e00c90ff66c28ff9926c93c0fc6c094be53848f2a66479d443c708b289c86ee8"
   }
 ]
