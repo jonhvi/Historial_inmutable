@@ -2,43 +2,71 @@
 <html lang="es">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Historial Clínico Inmutable</title>
     <link rel="stylesheet" href="estilos.css">
 </head>
 <body>
-    <div class="encabezado-titulo">
-    <img src="/home/sitiouno/Descargas/historial-inmutable-mainyo/assets/icono.webp" alt="Logo Historial Clínico" class="logo-titulo">
-    <h1>Historial Clínico Inmutable</h1>
-</div>
+    <header class="encabezado-titulo">
+       <img src="../assets/icono.webp" alt="Logo Historial Clínico" class="logo-titulo">
+        <h1>Historial Clínico Inmutable</h1>
+    </header>
 
-    <div class="panel">
-        <input type="text" id="buscador" placeholder="Buscar por paciente...">
-        <div id="estado"></div>
-
-        <div class="acciones">
-            <input type="text" id="nuevo-paciente" placeholder="Nombre del paciente">
-            <input type="text" id="nuevo-diagnostico" placeholder="Diagnóstico">
-            <input type="text" id="nuevo-tratamiento" placeholder="Médico / Tratamiento">
-            <button id="boton-agregar">Agregar consulta</button>
+    <section id="pantalla-acceso" class="panel">
+        <h2>Acceso al sistema</h2>
+        
+        <div>
+            <h3>Registrarse</h3>
+            <input type="text" id="reg-usuario" placeholder="Crear usuario">
+            <input type="password" id="reg-clave" placeholder="Crear contraseña">
+            <button type="button" id="boton-registrar">Registrarse</button>
         </div>
 
-        <div class="acciones">
-            <label for="archivo-excel">Cargar consultas desde Excel:</label>
-            <input type="file" id="archivo-excel" accept=".xlsx,.xls">
-            <button id="boton-descargar" disabled>Descargar cadena.json</button>
+        <div>
+            <h3>Iniciar sesión</h3>
+            <input type="text" id="login-usuario" placeholder="Usuario">
+            <input type="password" id="login-clave" placeholder="Contraseña">
+            <button type="button" id="boton-login">Entrar</button>
         </div>
-        <p id="mensaje-importacion"></p>
-    </div>
 
-    <div class="fila-cadena" id="fila-cadena"></div>
+        <p id="mensaje-acceso"></p>
+    </section>
 
-    <div id="detalle">
-        <h2>Detalle del bloque</h2>
-        <div id="contenido-detalle">Haz clic en un bloque para ver sus datos y hashes completos.</div>
-    </div>
+    <main id="app-privada" style="display: none;">
+        <div class="panel">
+            <p id="usuario-activo"></p>
+            <button type="button" id="boton-logout">Cerrar sesión</button>
+            <input type="text" id="buscador" placeholder="Buscar por paciente...">
+            
+            <div id="estado"></div>
+
+            <div class="acciones">
+                <input type="text" id="nuevo-paciente" placeholder="Nombre del paciente">
+                <input type="text" id="nuevo-diagnostico" placeholder="Diagnóstico">
+                <input type="text" id="nuevo-tratamiento" placeholder="Médico / Tratamiento">
+                <button type="button" id="boton-agregar">Agregar consulta</button>
+            </div>
+
+            <div class="acciones">
+                <label for="archivo-excel">Cargar consultas desde Excel:</label>
+                <input type="file" id="archivo-excel" accept=".xlsx,.xls">
+                <button type="button" id="boton-descargar" disabled>Descargar cadena.json</button>
+            </div>
+
+            <p id="mensaje-importacion"></p>
+        </div>
+
+        <div class="fila-cadena" id="fila-cadena"></div>
+
+        <div id="detalle">
+            <h2>Detalle del bloque</h2>
+            <div id="contenido-detalle">Haz clic en un bloque para ver sus datos y hashes completos.</div>
+        </div>
+    </main>
 
     <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
     <script src="datos.js"></script>
     <script src="app.js"></script>
+    <script src="auth.js"></script>
 </body>
 </html>
