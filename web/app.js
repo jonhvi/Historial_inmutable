@@ -1,6 +1,23 @@
 const CLAVE_CADENA_LOCAL = "hci_cadena_bloques_v1";
 let bloquesActuales = [];
 let indiceSeleccionado = null;
+let editandoHistoriaActual = false;
+
+function obtenerFechaYHoraActual() {
+  const ahora = new Date();
+  const fecha = ahora.toLocaleDateString("es-VE");
+  const hora = ahora.toLocaleTimeString("es-VE", {
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+    hour12: true
+  });
+  return {
+    fecha,
+    hora,
+    fechaHoraCompleta: `${fecha} ${hora}`
+  };
+}
 
 function normalizarCadenaInicial() {
   const guardada = localStorage.getItem(CLAVE_CADENA_LOCAL);
@@ -24,7 +41,9 @@ function guardarCadenaLocal(bloques) {
 
 function clavePaciente(bloque) {
   const ced = (bloque.cedula || "").trim().toLowerCase();
-  const nom = (bloque.paciente || "").trim().toLowerCase();
+  const nom = (bloque.paciente || `${bloque.apellidos || ""} ${bloque.nombres || ""}`)
+    .trim()
+    .toLowerCase();
   return ced || nom;
 }
 
@@ -42,10 +61,38 @@ async function calcularHashBloque(bloque) {
   const payload = JSON.stringify({
     indice: bloque.indice ?? bloque.index ?? 0,
     fecha: bloque.fecha ?? bloque.timestamp ?? "",
+    hora: bloque.hora ?? "",
+    historia_num: bloque.historia_num ?? "",
     cedula: bloque.cedula ?? "",
+    fecha_admision: bloque.fecha_admision ?? "",
+    hora_admision: bloque.hora_admision ?? "",
+    servicio: bloque.servicio ?? "",
+    apellidos: bloque.apellidos ?? "",
+    nombres: bloque.nombres ?? "",
     paciente: bloque.paciente ?? "",
+    edad: bloque.edad ?? "",
+    nacimiento: bloque.nacimiento ?? "",
+    procedencia: bloque.procedencia ?? "",
+    nacionalidad: bloque.nacionalidad ?? "",
+    sso: bloque.sso ?? "",
+    direccion: bloque.direccion ?? "",
+    telefono: bloque.telefono ?? "",
+    emergencia_contacto: bloque.emergencia_contacto ?? "",
+    parentesco: bloque.parentesco ?? "",
+    emergencia_dir_tel: bloque.emergencia_dir_tel ?? "",
+    fecha_adm_ant: bloque.fecha_adm_ant ?? "",
+    motivo_admision: bloque.motivo_admision ?? "",
+    enfermedad_actual: bloque.enfermedad_actual ?? "",
     diagnostico: bloque.diagnostico ?? "",
+    firma_medico: bloque.firma_medico ?? "",
+    firma_jefe_servicio: bloque.firma_jefe_servicio ?? "",
+    condicion_salida: bloque.condicion_salida ?? "",
+    diagnostico_final: bloque.diagnostico_final ?? "",
     tratamiento: bloque.tratamiento ?? "",
+    fecha_salida: bloque.fecha_salida ?? "",
+    hora_salida: bloque.hora_salida ?? "",
+    firma_jefe_depto: bloque.firma_jefe_depto ?? "",
+    anatomo_patologico: bloque.anatomo_patologico ?? "",
     notas_aclaratorias: bloque.notas_aclaratorias ?? [],
     hash_anterior: bloque.hash_anterior ?? bloque.prev_hash ?? "0"
   });
@@ -104,8 +151,10 @@ async function agregarNotaAclaratoria(indiceBloque) {
     bloque.notas_aclaratorias = [];
   }
 
+  const sello = obtenerFechaYHoraActual();
+
   const nota = {
-    fecha: new Date().toLocaleString("es-VE"),
+    fecha: sello.fechaHoraCompleta,
     operador: typeof obtenerUsuarioActivo === "function" ? obtenerUsuarioActivo() : "operador",
     motivo,
     diagnostico_anterior: bloque.diagnostico ?? "",
@@ -124,6 +173,321 @@ async function agregarNotaAclaratoria(indiceBloque) {
   await renderizarCadena();
 }
 
+function escaparAttr(texto) {
+  return (texto ?? "")
+    .toString()
+    .replace(/&/g, "&amp;")
+    .replace(/"/g, "&quot;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;");
+}
+
+function descargarHistoriaClinicaPDF() {
+  const hoja = document.getElementById("hoja-hc-imprimible");
+  if (!hoja) {
+    alert("Primero abra una historia clínica para descargarla en PDF.");
+    return;
+  }
+
+  const ventana = window.open("", "_blank", "width=900,height=700");
+  if (!ventana) {
+    alert("Permita las ventanas emergentes en su navegador para generar el PDF.");
+    return;
+  }
+
+  ventana.document.write(`
+    <!DOCTYPE html>
+    <html lang="es">
+    <head>
+      <meta charset="UTF-8">
+      <title>Historia Clínica - Hospital.SitioUno</title>
+      <style>
+        body {
+          font-family: Arial, sans-serif;
+          margin: 20px;
+          color: #111;
+          background: #fff;
+        }
+        @media print {
+          body { margin: 0; }
+        }
+      </style>
+    </head>
+    <body>
+      ${hoja.outerHTML}
+      <script>
+        window.onload = function () {
+          window.print();
+        };
+      <\/script>
+    </body>
+    </html>
+  `);
+  ventana.document.close();
+}
+
+async function guardarEdicionHistoriaClinica(indiceBloque) {
+  const bloque = bloquesActuales[indiceBloque];
+  if (!bloque) return;
+
+  const motivo = (document.getElementById("edit-hc-motivo")?.value || "").trim();
+  if (!motivo) {
+    alert("Indique el motivo de la edición para dejar constancia en la historia clínica.");
+    return;
+  }
+
+  const leer = (id) => (document.getElementById(id)?.value || "").trim();
+
+  const diagnosticoAnterior = bloque.diagnostico ?? "";
+  const tratamientoAnterior = bloque.tratamiento ?? "";
+
+  bloque.historia_num = leer("edit-hc-historia-num");
+  bloque.cedula = leer("edit-hc-cedula");
+  bloque.servicio = leer("edit-hc-servicio");
+  bloque.apellidos = leer("edit-hc-apellidos");
+  bloque.nombres = leer("edit-hc-nombres");
+  bloque.paciente = `${bloque.apellidos} ${bloque.nombres}`.trim() || bloque.paciente || "";
+  bloque.edad = leer("edit-hc-edad");
+  bloque.nacimiento = leer("edit-hc-nacimiento");
+  bloque.procedencia = leer("edit-hc-procedencia");
+  bloque.nacionalidad = leer("edit-hc-nacionalidad");
+  bloque.sso = leer("edit-hc-sso");
+  bloque.direccion = leer("edit-hc-direccion");
+  bloque.telefono = leer("edit-hc-telefono");
+  bloque.emergencia_contacto = leer("edit-hc-emergencia-contacto");
+  bloque.parentesco = leer("edit-hc-parentesco");
+  bloque.emergencia_dir_tel = leer("edit-hc-emergencia-dir-tel");
+  bloque.fecha_adm_ant = leer("edit-hc-fecha-adm-ant");
+  bloque.motivo_admision = leer("edit-hc-motivo-admision");
+  bloque.enfermedad_actual = leer("edit-hc-enfermedad-actual");
+  bloque.diagnostico = leer("edit-hc-diagnostico");
+  bloque.firma_medico = leer("edit-hc-firma-medico");
+  bloque.firma_jefe_servicio = leer("edit-hc-firma-jefe-servicio");
+  bloque.condicion_salida = leer("edit-hc-condicion-salida");
+  bloque.diagnostico_final = leer("edit-hc-diagnostico-final");
+  bloque.tratamiento = leer("edit-hc-tratamiento");
+  bloque.fecha_salida = leer("edit-hc-fecha-salida");
+  bloque.hora_salida = leer("edit-hc-hora-salida");
+  bloque.firma_jefe_depto = leer("edit-hc-firma-jefe-depto");
+  bloque.anatomo_patologico = leer("edit-hc-anatomo-patologico");
+
+  if (!Array.isArray(bloque.notas_aclaratorias)) {
+    bloque.notas_aclaratorias = [];
+  }
+
+  const sello = obtenerFechaYHoraActual();
+  bloque.notas_aclaratorias.push({
+    fecha: sello.fechaHoraCompleta,
+    operador: typeof obtenerUsuarioActivo === "function" ? obtenerUsuarioActivo() : "operador",
+    motivo: `Edición de historia clínica: ${motivo}`,
+    diagnostico_anterior: diagnosticoAnterior,
+    tratamiento_anterior: tratamientoAnterior,
+    diagnostico_nuevo: bloque.diagnostico,
+    tratamiento_nuevo: bloque.tratamiento
+  });
+
+  editandoHistoriaActual = false;
+  await recalcularHashesDesde(indiceBloque);
+  guardarCadenaLocal(bloquesActuales);
+  indiceSeleccionado = indiceBloque;
+  await renderizarCadena();
+  mostrarHistoriaClinicaPaciente(bloquesActuales[indiceBloque], indiceBloque);
+}
+
+function mostrarHistoriaClinicaPaciente(bloque, indiceBloque = indiceSeleccionado) {
+  const seccion = document.getElementById("vista-historia-clinica");
+  const destino = document.getElementById("contenido-historia-clinica");
+  if (!seccion || !destino || !bloque) return;
+
+  const obtenerTexto = (valor, respaldo = "—") => {
+    const limpio = (valor ?? "").toString().trim();
+    return limpio ? limpio : respaldo;
+  };
+
+  const nombreCompletoPaciente = obtenerTexto(
+    bloque.paciente || `${bloque.apellidos || ""} ${bloque.nombres || ""}`
+  );
+
+  const campo = (id, valorActual, placeholder = "") => {
+    if (!editandoHistoriaActual) {
+      return `<span>${obtenerTexto(valorActual)}</span>`;
+    }
+    return `<input type="text" id="${id}" value="${escaparAttr(valorActual)}" placeholder="${escaparAttr(placeholder)}" style="width: 100%; padding: 4px 6px; margin-top: 2px; box-sizing: border-box;">`;
+  };
+
+  const area = (id, valorActual, rows = 2, placeholder = "") => {
+    if (!editandoHistoriaActual) {
+      return `<div style="margin-top: 4px;">${obtenerTexto(valorActual)}</div>`;
+    }
+    return `<textarea id="${id}" rows="${rows}" placeholder="${escaparAttr(placeholder)}" style="width: 100%; padding: 6px; margin-top: 4px; box-sizing: border-box;">${escaparAttr(valorActual)}</textarea>`;
+  };
+
+  const salidaHtml = !editandoHistoriaActual
+    ? obtenerTexto(bloque.condicion_salida)
+    : `
+      <select id="edit-hc-condicion-salida" style="padding: 4px 6px; margin-left: 6px;">
+        <option value="">Seleccione...</option>
+        <option value="Curación" ${bloque.condicion_salida === "Curación" ? "selected" : ""}>Curación</option>
+        <option value="Mejoría" ${bloque.condicion_salida === "Mejoría" ? "selected" : ""}>Mejoría</option>
+        <option value="Muerte (Autopsia pedida)" ${bloque.condicion_salida === "Muerte (Autopsia pedida)" ? "selected" : ""}>Muerte (Autopsia pedida)</option>
+        <option value="Otras causas" ${bloque.condicion_salida === "Otras causas" ? "selected" : ""}>Otras causas</option>
+      </select>
+    `;
+
+  const panelEdicionHtml = editandoHistoriaActual
+    ? `
+      <div style="margin-top: 14px; padding: 12px; background: #f4f7fa; border: 1px solid #111;">
+        <strong>Motivo de la edición (obligatorio para registrar en notas aclaratorias y recalcular hash):</strong>
+        <input type="text" id="edit-hc-motivo" placeholder="Ej. Corrección de dato clínico o actualización de evolución" style="width: 100%; padding: 6px; margin: 8px 0; box-sizing: border-box;">
+        <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+          <button type="button" id="btn-guardar-edicion-hc" class="btn-primario btn-mini">Guardar cambios y recalcular hash</button>
+          <button type="button" id="btn-cancelar-edicion-hc" class="btn-secundario btn-mini">Cancelar edición</button>
+        </div>
+      </div>
+    `
+    : "";
+
+  destino.innerHTML = `
+    <div style="display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 12px;">
+      <button type="button" id="btn-descargar-pdf-hc" class="btn-primario btn-mini">Descargar PDF</button>
+      <button type="button" id="btn-editar-hc" class="btn-secundario btn-mini">
+        ${editandoHistoriaActual ? "Editando historia..." : "Editar historia clínica"}
+      </button>
+    </div>
+
+    <div id="hoja-hc-imprimible" style="border: 2px solid #111; padding: 16px; background: #ffffff; color: #111; font-family: Arial, sans-serif;">
+      <div style="display: grid; grid-template-columns: 1.4fr 1fr; border-bottom: 2px solid #111; padding-bottom: 10px; gap: 12px;">
+        <div>
+          <div style="font-weight: bold; font-size: 1.05rem;">Hospital.SitioUno</div>
+          <div style="margin-top: 10px; text-align: center;">
+            <div style="font-size: 1.35rem; font-weight: bold; letter-spacing: 1px;">HISTORIA CLÍNICA</div>
+            <div style="font-size: 0.95rem; font-weight: bold;">Parte I</div>
+          </div>
+        </div>
+
+        <div style="border-left: 2px solid #111; padding-left: 12px; font-size: 0.9rem; line-height: 1.65;">
+          <div><strong>Historia N°:</strong> ${campo("edit-hc-historia-num", bloque.historia_num)}</div>
+          <div><strong>Cédula de Identidad N°:</strong> ${campo("edit-hc-cedula", bloque.cedula)}</div>
+          <div><strong>Fecha de Admisión:</strong> ${obtenerTexto(bloque.fecha_admision || bloque.fecha)}</div>
+          <div><strong>Hora:</strong> ${obtenerTexto(bloque.hora_admision || bloque.hora)}</div>
+          <div><strong>Servicio:</strong> ${campo("edit-hc-servicio", bloque.servicio)}</div>
+        </div>
+      </div>
+
+      <div style="display: grid; grid-template-columns: 1fr 1fr; border-bottom: 1px solid #111; padding: 8px 0; gap: 10px; font-size: 0.92rem;">
+        <div><strong>Apellidos:</strong> ${campo("edit-hc-apellidos", bloque.apellidos)}</div>
+        <div><strong>Nombres:</strong> ${campo("edit-hc-nombres", bloque.nombres || nombreCompletoPaciente)}</div>
+      </div>
+
+      <div style="display: grid; grid-template-columns: 0.7fr 1.3fr; border-bottom: 1px solid #111; padding: 8px 0; gap: 10px; font-size: 0.92rem;">
+        <div><strong>Edad:</strong> ${campo("edit-hc-edad", bloque.edad)}</div>
+        <div><strong>Fecha y Lugar de Nacimiento:</strong> ${campo("edit-hc-nacimiento", bloque.nacimiento)}</div>
+      </div>
+
+      <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; border-bottom: 1px solid #111; padding: 8px 0; gap: 10px; font-size: 0.92rem;">
+        <div><strong>Procedencia por Estado:</strong> ${campo("edit-hc-procedencia", bloque.procedencia)}</div>
+        <div><strong>Nacionalidad:</strong> ${campo("edit-hc-nacionalidad", bloque.nacionalidad)}</div>
+        <div><strong>S.S.O u Otros:</strong> ${campo("edit-hc-sso", bloque.sso)}</div>
+      </div>
+
+      <div style="display: grid; grid-template-columns: 1.4fr 1fr; border-bottom: 1px solid #111; padding: 8px 0; gap: 10px; font-size: 0.92rem;">
+        <div><strong>Dirección Actual Completa:</strong> ${campo("edit-hc-direccion", bloque.direccion)}</div>
+        <div><strong>Teléfono:</strong> ${campo("edit-hc-telefono", bloque.telefono)}</div>
+      </div>
+
+      <div style="display: grid; grid-template-columns: 1.3fr 1fr; border-bottom: 1px solid #111; padding: 8px 0; gap: 10px; font-size: 0.92rem;">
+        <div><strong>Avisar en Caso de Emergencia a:</strong> ${campo("edit-hc-emergencia-contacto", bloque.emergencia_contacto)}</div>
+        <div><strong>Parentesco:</strong> ${campo("edit-hc-parentesco", bloque.parentesco)}</div>
+      </div>
+
+      <div style="display: grid; grid-template-columns: 1.3fr 1fr; border-bottom: 2px solid #111; padding: 8px 0; gap: 10px; font-size: 0.92rem;">
+        <div><strong>Dirección y Teléfono:</strong> ${campo("edit-hc-emergencia-dir-tel", bloque.emergencia_dir_tel)}</div>
+        <div><strong>Fecha Admisión Ant.:</strong> ${campo("edit-hc-fecha-adm-ant", bloque.fecha_adm_ant)}</div>
+      </div>
+
+      <div style="text-align: center; font-size: 0.82rem; border-bottom: 1px solid #111; padding: 5px 0;">
+        Nota: Al ser admitido el paciente debe firmar la autorización que aparece al dorso de la hoja.
+      </div>
+
+      <div style="border-bottom: 1px solid #111; padding: 8px 0; font-size: 0.92rem;">
+        <strong>MOTIVO DE ADMISIÓN:</strong> ${campo("edit-hc-motivo-admision", bloque.motivo_admision)}
+      </div>
+
+      <div style="border-bottom: 1px solid #111; padding: 8px 0; font-size: 0.92rem;">
+        <strong>ENFERMEDAD ACTUAL:</strong> (Hacer relato conciso y completo de las dolencias, indicando fecha de comienzo, duración y tratamiento de cada una de ellas)
+        ${area("edit-hc-enfermedad-actual", bloque.enfermedad_actual, 3)}
+      </div>
+
+      <div style="border-bottom: 2px solid #111; padding: 8px 0; font-size: 0.92rem;">
+        <strong>DIAGNÓSTICO DE ADMISIÓN:</strong>
+        ${area("edit-hc-diagnostico", bloque.diagnostico, 2)}
+      </div>
+
+      <div style="display: grid; grid-template-columns: 1fr 1fr; border-bottom: 2px solid #111; padding: 12px 0; gap: 16px; text-align: center; font-size: 0.9rem;">
+        <div>
+          <div style="border-bottom: 1px solid #111; min-height: 22px; margin-bottom: 4px;">${campo("edit-hc-firma-medico", bloque.firma_medico)}</div>
+          <strong>Firma del Médico de Admisión</strong>
+        </div>
+        <div>
+          <div style="border-bottom: 1px solid #111; min-height: 22px; margin-bottom: 4px;">${campo("edit-hc-firma-jefe-servicio", bloque.firma_jefe_servicio)}</div>
+          <strong>Firma del Jefe de Servicio</strong>
+        </div>
+      </div>
+
+      <div style="border-bottom: 1px solid #111; padding: 8px 0; font-size: 0.92rem;">
+        <strong>SALIDA:</strong> ${salidaHtml}
+      </div>
+
+      <div style="border-bottom: 1px solid #111; padding: 8px 0; font-size: 0.92rem;">
+        <strong>DIAGNÓSTICO CLÍNICO FINAL:</strong> ${campo("edit-hc-diagnostico-final", bloque.diagnostico_final)}
+      </div>
+
+      <div style="border-bottom: 1px solid #111; padding: 8px 0; font-size: 0.92rem;">
+        <strong>INTERVENCIÓN O TRATAMIENTO:</strong>
+        ${area("edit-hc-tratamiento", bloque.tratamiento, 2)}
+      </div>
+
+      <div style="display: grid; grid-template-columns: 1fr 1fr 1.2fr; border-bottom: 1px solid #111; padding: 8px 0; gap: 10px; font-size: 0.9rem;">
+        <div><strong>FECHA DE SALIDA:</strong> ${campo("edit-hc-fecha-salida", bloque.fecha_salida)}</div>
+        <div><strong>HORA:</strong> ${campo("edit-hc-hora-salida", bloque.hora_salida)}</div>
+        <div><strong>FIRMA DEL JEFE DEL DEPARTAMENTO:</strong> ${campo("edit-hc-firma-jefe-depto", bloque.firma_jefe_depto)}</div>
+      </div>
+
+      <div style="padding-top: 8px; font-size: 0.92rem;">
+        <strong>DIAGNÓSTICO ANATOMO-PATOLÓGICO:</strong> ${campo("edit-hc-anatomo-patologico", bloque.anatomo_patologico)}
+      </div>
+
+      <div style="display: flex; justify-content: space-between; margin-top: 12px; padding-top: 6px; border-top: 2px solid #111; font-size: 0.85rem; font-weight: bold;">
+        <span>H.C.I.</span>
+        <span>HISTORIA I</span>
+      </div>
+    </div>
+
+    ${panelEdicionHtml}
+  `;
+
+  document.getElementById("btn-descargar-pdf-hc")?.addEventListener("click", descargarHistoriaClinicaPDF);
+
+  document.getElementById("btn-editar-hc")?.addEventListener("click", () => {
+    editandoHistoriaActual = true;
+    mostrarHistoriaClinicaPaciente(bloque, indiceBloque);
+  });
+
+  document.getElementById("btn-cancelar-edicion-hc")?.addEventListener("click", () => {
+    editandoHistoriaActual = false;
+    mostrarHistoriaClinicaPaciente(bloque, indiceBloque);
+  });
+
+  document.getElementById("btn-guardar-edicion-hc")?.addEventListener("click", () => {
+    if (typeof indiceBloque === "number" && indiceBloque >= 0) {
+      guardarEdicionHistoriaClinica(indiceBloque);
+    }
+  });
+
+  seccion.style.display = "block";
+  seccion.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
 function renderizarDesglose(bloque, infoIntegridad, indiceBloque) {
   const contenedor = document.getElementById("desglose-hash");
   if (!contenedor) return;
@@ -136,7 +500,7 @@ function renderizarDesglose(bloque, infoIntegridad, indiceBloque) {
 
   const fecha = bloque.fecha ?? bloque.timestamp ?? "Sin fecha";
   const cedula = bloque.cedula ?? "No especificada";
-  const paciente = bloque.paciente ?? "Sin nombre";
+  const paciente = bloque.paciente ?? (`${bloque.apellidos || ""} ${bloque.nombres || ""}`.trim() || "Sin nombre");
   const diagnostico = bloque.diagnostico ?? "";
   const tratamiento = bloque.tratamiento ?? "";
   const hashActual = bloque.hash ?? infoIntegridad?.hashCalculado ?? "";
@@ -217,8 +581,12 @@ async function renderizarCadena() {
     const notasCount = Array.isArray(bloque.notas_aclaratorias) ? bloque.notas_aclaratorias.length : 0;
 
     const textoBusqueda = [
+      bloque.historia_num ?? "",
       bloque.cedula ?? "",
       bloque.paciente ?? "",
+      bloque.apellidos ?? "",
+      bloque.nombres ?? "",
+      bloque.servicio ?? "",
       bloque.diagnostico ?? "",
       bloque.tratamiento ?? "",
       bloque.hash ?? "",
@@ -235,8 +603,9 @@ async function renderizarCadena() {
     if (indiceSeleccionado === i) tarjeta.classList.add("seleccionado");
 
     const fecha = bloque.fecha ?? bloque.timestamp ?? "";
+    const hora = bloque.hora ?? "";
     const cedula = bloque.cedula ?? "S/C";
-    const paciente = bloque.paciente ?? "Sin nombre";
+    const paciente = bloque.paciente ?? (`${bloque.apellidos || ""} ${bloque.nombres || ""}`.trim() || "Sin nombre");
     const diagnostico = bloque.diagnostico ?? "";
     const tratamiento = bloque.tratamiento ?? "";
     const hashCorto = (bloque.hash || info.hashCalculado || "").slice(0, 18);
@@ -254,7 +623,7 @@ async function renderizarCadena() {
 
     tarjeta.innerHTML = `
       <div class="bloque-estado">${info.valido ? "VÁLIDO" : "ALTERADO"} ${badgeRecurrencia} ${badgeCorreccion}</div>
-      <p><strong>Fecha:</strong> ${fecha}</p>
+      <p><strong>Fecha / Hora:</strong> ${fecha} ${hora}</p>
       <p><strong>Cédula:</strong> ${cedula}</p>
       <p><strong>Paciente:</strong> ${paciente}</p>
       <p><strong>Diagnóstico:</strong> ${diagnostico}</p>
@@ -264,7 +633,7 @@ async function renderizarCadena() {
         <div><strong>Prev:</strong> ${prevCorto}...</div>
       </div>
       <div class="bloque-acciones">
-        <button type="button" class="btn-secundario btn-mini btn-filtrar-paciente">Ver historial paciente</button>
+        <button type="button" class="btn-secundario btn-mini btn-ver-historia">Ver historia paciente</button>
       </div>
     `;
 
@@ -274,16 +643,13 @@ async function renderizarCadena() {
       renderizarCadena();
     });
 
-    const btnFiltrar = tarjeta.querySelector(".btn-filtrar-paciente");
-    if (btnFiltrar) {
-      btnFiltrar.addEventListener("click", (ev) => {
+    const btnVerHistoria = tarjeta.querySelector(".btn-ver-historia");
+    if (btnVerHistoria) {
+      btnVerHistoria.addEventListener("click", (ev) => {
         ev.stopPropagation();
-        const buscador = document.getElementById("buscador");
-        if (buscador) {
-          const criterio = (bloque.cedula || bloque.paciente || "").trim();
-          buscador.value = buscador.value.trim().toLowerCase() === criterio.toLowerCase() ? "" : criterio;
-          renderizarCadena();
-        }
+        indiceSeleccionado = i;
+        editandoHistoriaActual = false;
+        mostrarHistoriaClinicaPaciente(bloque, i);
       });
     }
 
@@ -297,33 +663,96 @@ async function renderizarCadena() {
   }
 }
 
-async function agregarBloqueClinico() {
-  const cedulaEl = document.getElementById("nueva-cedula");
-  const pacienteEl = document.getElementById("nuevo-paciente");
-  const diagnosticoEl = document.getElementById("nuevo-diagnostico");
-  const tratamientoEl = document.getElementById("nuevo-tratamiento");
+function leerValor(id) {
+  return (document.getElementById(id)?.value || "").trim();
+}
 
-  const cedula = (cedulaEl?.value || "").trim();
-  const paciente = (pacienteEl?.value || "").trim();
-  const diagnostico = (diagnosticoEl?.value || "").trim();
-  const tratamiento = (tratamientoEl?.value || "").trim();
+function limpiarCampos(ids) {
+  ids.forEach((id) => {
+    const el = document.getElementById(id);
+    if (el) el.value = "";
+  });
+}
+
+async function agregarBloqueClinico() {
+  const historiaNum = leerValor("nueva-historia-num");
+  const cedula = leerValor("nueva-cedula");
+  const servicio = leerValor("nuevo-servicio");
+  const apellidos = leerValor("nuevos-apellidos");
+  const nombres = leerValor("nuevos-nombres");
+  const edad = leerValor("nueva-edad");
+  const nacimiento = leerValor("nuevo-nacimiento");
+  const procedencia = leerValor("nueva-procedencia");
+  const nacionalidad = leerValor("nueva-nacionalidad");
+  const sso = leerValor("nuevo-sso");
+  const direccion = leerValor("nueva-direccion");
+  const telefono = leerValor("nuevo-telefono");
+  const emergenciaContacto = leerValor("nueva-emergencia-contacto");
+  const parentesco = leerValor("nuevo-parentesco");
+  const emergenciaDirTel = leerValor("nueva-emergencia-dir-tel");
+  const fechaAdmAnt = leerValor("nueva-fecha-adm-ant");
+  const motivoAdmision = leerValor("nuevo-motivo-admision");
+  const enfermedadActual = leerValor("nueva-enfermedad-actual");
+  const diagnostico = leerValor("nuevo-diagnostico");
+  const tratamiento = leerValor("nuevo-tratamiento");
+  const firmaMedico = leerValor("nueva-firma-medico");
+  const firmaJefeServicio = leerValor("nueva-firma-jefe-servicio");
+  const condicionSalida = leerValor("nueva-condicion-salida");
+  const diagnosticoFinal = leerValor("nuevo-diagnostico-final");
+  const fechaSalida = leerValor("nueva-fecha-salida");
+  const horaSalida = leerValor("nueva-hora-salida");
+  const firmaJefeDepto = leerValor("nueva-firma-jefe-depto");
+  const anatomoPatologico = leerValor("nuevo-anatomo-patologico");
+
+  const paciente = `${apellidos} ${nombres}`.trim();
 
   if (!cedula || !paciente || !diagnostico || !tratamiento) {
-    alert("Complete cédula, paciente, diagnóstico y tratamiento para emitir el bloque.");
+    alert("Complete cédula, apellidos y nombres, diagnóstico de admisión e intervención o tratamiento.");
     return;
   }
 
+  const selloTiempo = obtenerFechaYHoraActual();
   const ultimoBloque = bloquesActuales[bloquesActuales.length - 1];
   const nuevoIndice = bloquesActuales.length;
-  const hashAnterior = ultimoBloque ? (ultimoBloque.hash || (await calcularHashBloque(ultimoBloque))) : "0";
+  const hashAnterior = ultimoBloque
+    ? (ultimoBloque.hash || (await calcularHashBloque(ultimoBloque)))
+    : "0";
 
   const nuevoBloque = {
     indice: nuevoIndice,
-    fecha: new Date().toLocaleString("es-VE"),
+    fecha: selloTiempo.fecha,
+    hora: selloTiempo.hora,
+    fecha_admision: selloTiempo.fecha,
+    hora_admision: selloTiempo.hora,
+    historia_num: historiaNum,
     cedula,
+    servicio,
+    apellidos,
+    nombres,
     paciente,
+    edad,
+    nacimiento,
+    procedencia,
+    nacionalidad,
+    sso,
+    direccion,
+    telefono,
+    emergencia_contacto: emergenciaContacto,
+    parentesco,
+    emergencia_dir_tel: emergenciaDirTel,
+    fecha_adm_ant: fechaAdmAnt,
+    motivo_admision: motivoAdmision,
+    enfermedad_actual: enfermedadActual,
     diagnostico,
     tratamiento,
+    firma_medico: firmaMedico,
+    firma_jefe_servicio: firmaJefeServicio,
+    condicion_salida: condicionSalida,
+    diagnostico_final: diagnosticoFinal,
+    fecha_salida: fechaSalida,
+    hora_salida: horaSalida,
+    firma_jefe_depto: firmaJefeDepto,
+    anatomo_patologico: anatomoPatologico,
     operador: typeof obtenerUsuarioActivo === "function" ? obtenerUsuarioActivo() : "operador",
     notas_aclaratorias: [],
     hash_anterior: hashAnterior
@@ -335,10 +764,36 @@ async function agregarBloqueClinico() {
   guardarCadenaLocal(bloquesActuales);
   indiceSeleccionado = bloquesActuales.length - 1;
 
-  cedulaEl.value = "";
-  pacienteEl.value = "";
-  diagnosticoEl.value = "";
-  tratamientoEl.value = "";
+  limpiarCampos([
+    "nueva-historia-num",
+    "nueva-cedula",
+    "nuevo-servicio",
+    "nuevos-apellidos",
+    "nuevos-nombres",
+    "nueva-edad",
+    "nuevo-nacimiento",
+    "nueva-procedencia",
+    "nueva-nacionalidad",
+    "nuevo-sso",
+    "nueva-direccion",
+    "nuevo-telefono",
+    "nueva-emergencia-contacto",
+    "nuevo-parentesco",
+    "nueva-emergencia-dir-tel",
+    "nueva-fecha-adm-ant",
+    "nuevo-motivo-admision",
+    "nueva-enfermedad-actual",
+    "nuevo-diagnostico",
+    "nuevo-tratamiento",
+    "nueva-firma-medico",
+    "nueva-firma-jefe-servicio",
+    "nueva-condicion-salida",
+    "nuevo-diagnostico-final",
+    "nueva-fecha-salida",
+    "nueva-hora-salida",
+    "nueva-firma-jefe-depto",
+    "nuevo-anatomo-patologico"
+  ]);
 
   await renderizarCadena();
 }
@@ -351,6 +806,7 @@ function iniciarAppClinica() {
 document.addEventListener("DOMContentLoaded", () => {
   const btnAgregar = document.getElementById("boton-agregar");
   const inputBuscador = document.getElementById("buscador");
+  const btnCerrarHistoria = document.getElementById("btn-cerrar-historia");
 
   if (btnAgregar) {
     btnAgregar.addEventListener("click", agregarBloqueClinico);
@@ -359,6 +815,14 @@ document.addEventListener("DOMContentLoaded", () => {
   if (inputBuscador) {
     inputBuscador.addEventListener("input", () => {
       renderizarCadena();
+    });
+  }
+
+  if (btnCerrarHistoria) {
+    btnCerrarHistoria.addEventListener("click", () => {
+      editandoHistoriaActual = false;
+      const seccion = document.getElementById("vista-historia-clinica");
+      if (seccion) seccion.style.display = "none";
     });
   }
 

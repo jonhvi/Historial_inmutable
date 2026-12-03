@@ -73,16 +73,73 @@
 
       <!-- Formulario estilo Ficha Hospitalaria / Patología -->
       <section class="ficha-clinica panel">
-        <div class="ficha-cabecera">
-          <div>
-            <span class="titulo-pestana">HISTORIA CLÍNICA · NUEVO BLOQUE</span>
-            <p class="nota-ficha">Nota: Cada registro genera un bloque encadenado por hash SHA-256. Las correcciones quedan registradas como notas aclaratorias.</p>
-          </div>
-          <div class="placa-id">
-            <span>PLACA DE IDENTIFICACIÓN</span>
-            <strong>REGISTRO INMUTABLE</strong>
-          </div>
-        </div>
+        <!-- Fragmento dentro de .ficha-clinica en index.html -->
+<div class="grid-ficha-superior">
+  <div class="campo-ficha">
+    <span class="etiqueta-seccion">HISTORIA N°</span>
+    <input type="text" id="nueva-historia-num" placeholder="Ej. HC-00124">
+  </div>
+  <div class="campo-ficha">
+    <span class="etiqueta-seccion">CÉDULA DE IDENTIDAD N°</span>
+    <input type="text" id="nueva-cedula" placeholder="Ej. V-24.567.890">
+  </div>
+  <div class="campo-ficha">
+    <span class="etiqueta-seccion">SERVICIO</span>
+    <input type="text" id="nuevo-servicio" placeholder="Ej. Medicina Interna">
+  </div>
+  <div class="campo-ficha">
+    <span class="etiqueta-seccion">APELLIDOS</span>
+    <input type="text" id="nuevos-apellidos" placeholder="Ej. Pérez González">
+  </div>
+  <div class="campo-ficha">
+    <span class="etiqueta-seccion">NOMBRES</span>
+    <input type="text" id="nuevos-nombres" placeholder="Ej. Ana María">
+  </div>
+  <div class="campo-ficha">
+    <span class="etiqueta-seccion">EDAD</span>
+    <input type="text" id="nueva-edad" placeholder="Ej. 32 años">
+  </div>
+  <div class="campo-ficha">
+    <span class="etiqueta-seccion">FECHA Y LUGAR DE NACIMIENTO</span>
+    <input type="text" id="nuevo-nacimiento" placeholder="Ej. 12/05/1994 - San Juan de los Morros">
+  </div>
+  <div class="campo-ficha">
+    <span class="etiqueta-seccion">PROCEDENCIA POR ESTADO</span>
+    <input type="text" id="nueva-procedencia" placeholder="Ej. Guárico">
+  </div>
+  <div class="campo-ficha">
+    <span class="etiqueta-seccion">NACIONALIDAD</span>
+    <input type="text" id="nueva-nacionalidad" placeholder="Ej. Venezolana">
+  </div>
+  <div class="campo-ficha">
+    <span class="etiqueta-seccion">S.S.O U OTROS</span>
+    <input type="text" id="nuevo-sso" placeholder="Ej. IVSS / Ninguno">
+  </div>
+  <div class="campo-ficha">
+    <span class="etiqueta-seccion">DIRECCIÓN ACTUAL COMPLETA</span>
+    <input type="text" id="nueva-direccion" placeholder="Dirección exacta">
+  </div>
+  <div class="campo-ficha">
+    <span class="etiqueta-seccion">TELÉFONO</span>
+    <input type="text" id="nuevo-telefono" placeholder="Ej. 0414-0000000">
+  </div>
+  <div class="campo-ficha">
+    <span class="etiqueta-seccion">AVISAR EN CASO DE EMERGENCIA A</span>
+    <input type="text" id="nueva-emergencia-contacto" placeholder="Nombre del familiar">
+  </div>
+  <div class="campo-ficha">
+    <span class="etiqueta-seccion">PARENTESCO</span>
+    <input type="text" id="nuevo-parentesco" placeholder="Ej. Madre / Cónyuge">
+  </div>
+  <div class="campo-ficha">
+    <span class="etiqueta-seccion">DIRECCIÓN Y TELÉFONO (EMERGENCIA)</span>
+    <input type="text" id="nueva-emergencia-dir-tel" placeholder="Dirección y teléfono">
+  </div>
+  <div class="campo-ficha">
+    <span class="etiqueta-seccion">FECHA ADMISIÓN ANT.</span>
+    <input type="text" id="nueva-fecha-adm-ant" placeholder="Ej. 10/01/2025 o N/A">
+  </div>
+</div>
 
         <!-- Sección 1: Identificación del paciente -->
         <div class="grid-ficha-superior">
@@ -123,6 +180,14 @@
         </div>
         <div id="lista-bloques" class="grid-bloques"></div>
       </section>
+
+      <section id="vista-historia-clinica" class="panel" style="display: none; margin-top: 20px;">
+  <div style="display: flex; justify-content: space-between; align-items: center;">
+    <span class="titulo-pestana">HISTORIA CLÍNICA · PARTE I</span>
+    <button type="button" id="btn-cerrar-historia" class="btn-secundario btn-mini">Ocultar historia</button>
+  </div>
+  <div id="contenido-historia-clinica"></div>
+</section>
 
       <!-- Panel inferior: Desglose al seleccionar el hash -->
       <section class="panel-desglose panel">
