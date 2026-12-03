@@ -408,7 +408,7 @@ function mostrarHistoriaClinicaPaciente(bloque, indiceBloque = indiceSeleccionad
     : "";
 
   destino.innerHTML = `
-    <div style="display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 12px;">
+    <div style="display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; margin-top: 10px;">
       ${botonPdfHtml}
       <button type="button" id="btn-editar-hc" class="btn-secundario btn-mini">
         ${editandoHistoriaActual ? "Editando historia..." : "Editar historia clínica"}
@@ -736,6 +736,128 @@ function limpiarCampos(ids) {
   });
 }
 
+function obtenerCedulaFormateada() {
+  const tipoEl = document.getElementById("tipo-identificacion");
+  const prefijoExtEl = document.getElementById("prefijo-no-venezolano");
+  const cedulaEl = document.getElementById("nueva-cedula");
+  const previewEl = document.getElementById("vista-previa-cedula");
+
+  const tipo = tipoEl?.value || "V-";
+  const soloNumeros = (cedulaEl?.value || "").replace(/\D+/g, "");
+  if (cedulaEl && cedulaEl.value !== soloNumeros) {
+    cedulaEl.value = soloNumeros;
+  }
+
+  let valorFinal = "";
+  if (tipo === "V-") {
+    valorFinal = soloNumeros ? `V-${soloNumeros}` : "";
+    if (previewEl) previewEl.textContent = `Formato: V-${soloNumeros || "..."}`;
+  } else {
+    const modoExt = prefijoExtEl?.value || "E-";
+    if (modoExt === "OTRO") {
+      valorFinal = soloNumeros ? `ID-${soloNumeros}` : "";
+      if (previewEl) previewEl.textContent = `Asignación propia: ID-${soloNumeros || "..."}`;
+    } else {
+      valorFinal = soloNumeros ? `${modoExt}${soloNumeros}` : "";
+      if (previewEl) previewEl.textContent = `Formato: ${modoExt}${soloNumeros || "..."}`;
+    }
+  }
+
+  return valorFinal;
+}
+
+function obtenerNacionalidadSeleccionada() {
+  const selectNac = document.getElementById("nueva-nacionalidad");
+  const inputOtra = document.getElementById("otra-nacionalidad");
+  const elegida = (selectNac?.value || "").trim();
+  if (elegida === "Otra") {
+    return (inputOtra?.value || "").trim();
+  }
+  return elegida;
+}
+
+function obtenerEdadFormateada() {
+  const edadEl = document.getElementById("nueva-edad");
+  const raw = (edadEl?.value || "").replace(/\D+/g, "");
+  if (!raw) return "";
+  const numero = Math.min(130, Math.max(0, parseInt(raw, 10)));
+  if (edadEl) edadEl.value = String(numero);
+  return `${numero} años`;
+}
+
+function obtenerFechaAdmAnterior() {
+  const estadoEl = document.getElementById("estado-adm-ant");
+  const fechaEl = document.getElementById("nueva-fecha-adm-ant");
+  const modo = estadoEl?.value || "FECHA";
+  if (modo !== "FECHA") {
+    return modo;
+  }
+  return (fechaEl?.value || "").trim();
+}
+
+function configurarRestriccionesFormulario() {
+  const tipoId = document.getElementById("tipo-identificacion");
+  const prefijoExt = document.getElementById("prefijo-no-venezolano");
+  const inputCedula = document.getElementById("nueva-cedula");
+
+  const actualizarControlesCedula = () => {
+    const esVenezolano = (tipoId?.value || "V-") === "V-";
+    if (prefijoExt) {
+      prefijoExt.style.display = esVenezolano ? "none" : "inline-block";
+    }
+    if (inputCedula) {
+      inputCedula.placeholder = esVenezolano
+        ? "Solo números (Ej. 24567890)"
+        : "Solo números de identificación / asignación";
+    }
+    obtenerCedulaFormateada();
+  };
+
+  tipoId?.addEventListener("change", actualizarControlesCedula);
+  prefijoExt?.addEventListener("change", obtenerCedulaFormateada);
+  inputCedula?.addEventListener("input", obtenerCedulaFormateada);
+  actualizarControlesCedula();
+
+  const selectNac = document.getElementById("nueva-nacionalidad");
+  const inputOtraNac = document.getElementById("otra-nacionalidad");
+  const actualizarOtraNac = () => {
+    if (!inputOtraNac) return;
+    const esOtra = selectNac?.value === "Otra";
+    inputOtraNac.style.display = esOtra ? "block" : "none";
+    if (!esOtra) inputOtraNac.value = "";
+  };
+  selectNac?.addEventListener("change", actualizarOtraNac);
+  actualizarOtraNac();
+
+  const estadoAdmAnt = document.getElementById("estado-adm-ant");
+  const fechaAdmAnt = document.getElementById("nueva-fecha-adm-ant");
+  const actualizarAdmAnt = () => {
+    if (!fechaAdmAnt) return;
+    const esFecha = (estadoAdmAnt?.value || "FECHA") === "FECHA";
+    fechaAdmAnt.style.display = esFecha ? "inline-block" : "none";
+    if (!esFecha) fechaAdmAnt.value = "";
+  };
+  estadoAdmAnt?.addEventListener("change", actualizarAdmAnt);
+  actualizarAdmAnt();
+
+  ["nuevos-apellidos", "nuevos-nombres"].forEach((id) => {
+    const el = document.getElementById(id);
+    el?.addEventListener("input", () => {
+      el.value = el.value.replace(/[^A-Za-zÁÉÍÓÚÜáéíóúüÑñ\s'-]/g, "");
+    });
+  });
+
+  const telEl = document.getElementById("nuevo-telefono");
+  telEl?.addEventListener("input", () => {
+    telEl.value = telEl.value.replace(/[^0-9+\-\s()]/g, "");
+  });
+
+  const edadEl = document.getElementById("nueva-edad");
+  edadEl?.addEventListener("input", () => {
+    obtenerEdadFormateada();
+  });
+}
+
 async function agregarBloqueClinico() {
   const operadorActual = obtenerOperadorActualSeguro();
   const bloquesOperador = obtenerBloquesDelOperadorActual();
@@ -746,21 +868,21 @@ async function agregarBloqueClinico() {
     : "0";
 
   const historiaNum = leerValor("nueva-historia-num");
-  const cedula = leerValor("nueva-cedula");
+  const cedula = obtenerCedulaFormateada();
   const servicio = leerValor("nuevo-servicio");
   const apellidos = leerValor("nuevos-apellidos");
   const nombres = leerValor("nuevos-nombres");
-  const edad = leerValor("nueva-edad");
+  const edad = obtenerEdadFormateada();
   const nacimiento = leerValor("nuevo-nacimiento");
   const procedencia = leerValor("nueva-procedencia");
-  const nacionalidad = leerValor("nueva-nacionalidad");
+  const nacionalidad = obtenerNacionalidadSeleccionada();
   const sso = leerValor("nuevo-sso");
   const direccion = leerValor("nueva-direccion");
-  const telefono = leerValor("nueva-telefono");
+  const telefono = leerValor("nuevo-telefono");
   const emergenciaContacto = leerValor("nueva-emergencia-contacto");
   const parentesco = leerValor("nuevo-parentesco");
   const emergenciaDirTel = leerValor("nueva-emergencia-dir-tel");
-  const fechaAdmAnt = leerValor("nueva-fecha-adm-ant");
+  const fechaAdmAnt = obtenerFechaAdmAnterior();
   const motivoAdmision = leerValor("nuevo-motivo-admision");
   const enfermedadActual = leerValor("nueva-enfermedad-actual");
   const diagnostico = leerValor("nuevo-diagnostico");
@@ -777,7 +899,7 @@ async function agregarBloqueClinico() {
   const paciente = `${apellidos} ${nombres}`.trim();
 
   if (!cedula || !paciente || !diagnostico || !tratamiento) {
-    alert("Complete cédula, apellidos y nombres, diagnóstico de admisión e intervención o tratamiento.");
+    alert("Complete cédula (solo números), apellidos y nombres, diagnóstico de admisión e intervención o tratamiento.");
     return;
   }
 
@@ -839,6 +961,7 @@ async function agregarBloqueClinico() {
     "nuevo-nacimiento",
     "nueva-procedencia",
     "nueva-nacionalidad",
+    "otra-nacionalidad",
     "nuevo-sso",
     "nueva-direccion",
     "nuevo-telefono",
@@ -859,6 +982,21 @@ async function agregarBloqueClinico() {
     "nueva-firma-jefe-depto",
     "nuevo-anatomo-patologico"
   ]);
+
+  const tipoId = document.getElementById("tipo-identificacion");
+  if (tipoId) tipoId.value = "V-";
+  const prefijoExt = document.getElementById("prefijo-no-venezolano");
+  if (prefijoExt) {
+    prefijoExt.value = "E-";
+    prefijoExt.style.display = "none";
+  }
+  const otraNac = document.getElementById("otra-nacionalidad");
+  if (otraNac) otraNac.style.display = "none";
+  const estadoAdmAnt = document.getElementById("estado-adm-ant");
+  if (estadoAdmAnt) estadoAdmAnt.value = "FECHA";
+  const fechaAdmAntEl = document.getElementById("nueva-fecha-adm-ant");
+  if (fechaAdmAntEl) fechaAdmAntEl.style.display = "inline-block";
+  obtenerCedulaFormateada();
 
   await renderizarCadena();
 }
@@ -885,6 +1023,8 @@ function iniciarAppClinica() {
 }
 
 document.addEventListener("DOMContentLoaded", () => {
+  configurarRestriccionesFormulario();
+
   const btnAgregar = document.getElementById("boton-agregar");
   const inputBuscador = document.getElementById("buscador");
   const btnCerrarHistoria = document.getElementById("btn-cerrar-historia");

@@ -63,7 +63,7 @@
     </section>
 
     <!-- Aplicación privada -->
-    <main id="app-privada" style="display: none;">
+    <main id="app-privada" style="display: none; flex-direction: column; gap: 18px;">
       <!-- Estado de integridad de la cadena -->
       <div id="estado" class="banner-estado"></div>
 
@@ -74,65 +74,183 @@
             <span class="etiqueta-seccion">HISTORIA N°</span>
             <input type="text" id="nueva-historia-num" placeholder="Ej. HC-00124">
           </div>
+
           <div class="campo-ficha">
             <span class="etiqueta-seccion">CÉDULA DE IDENTIDAD N°</span>
-            <input type="text" id="nueva-cedula" placeholder="Ej. V-24.567.890">
+            <div style="display: flex; gap: 6px; margin-bottom: 6px; flex-wrap: wrap;">
+              <select id="tipo-identificacion" style="flex: 1; min-width: 145px;">
+                <option value="V-" selected>Venezolano (V-)</option>
+                <option value="NO_VENEZOLANO">No venezolano (Asignación propia)</option>
+              </select>
+              <select id="prefijo-no-venezolano" style="display: none; flex: 1; min-width: 140px;">
+                <option value="E-">Extranjero (E-)</option>
+                <option value="P-">Pasaporte / Doc. (P-)</option>
+                <option value="OTRO">Asignación propia (ID-)</option>
+              </select>
+            </div>
+            <input type="text" id="nueva-cedula" inputmode="numeric" placeholder="Solo números (Ej. 24567890)">
+            <small id="vista-previa-cedula" style="display: block; margin-top: 4px; color: #52616b;">Formato: V-</small>
           </div>
+
           <div class="campo-ficha">
             <span class="etiqueta-seccion">SERVICIO</span>
             <input type="text" id="nuevo-servicio" placeholder="Ej. Medicina Interna">
           </div>
+
           <div class="campo-ficha">
             <span class="etiqueta-seccion">APELLIDOS</span>
             <input type="text" id="nuevos-apellidos" placeholder="Ej. Pérez González">
           </div>
+
           <div class="campo-ficha">
             <span class="etiqueta-seccion">NOMBRES</span>
             <input type="text" id="nuevos-nombres" placeholder="Ej. Ana María">
           </div>
+
           <div class="campo-ficha">
             <span class="etiqueta-seccion">EDAD</span>
-            <input type="text" id="nueva-edad" placeholder="Ej. 32 años">
+            <input type="number" id="nueva-edad" min="0" max="130" placeholder="Solo números (Ej. 32)">
           </div>
+
           <div class="campo-ficha">
             <span class="etiqueta-seccion">Fecha y Clinica u Hospital de nacimiento</span>
             <input type="text" id="nuevo-nacimiento" placeholder="Ej. 12/05/1994 - Hospital Dr. Israel Ranuárez Balza">
           </div>
+
           <div class="campo-ficha">
             <span class="etiqueta-seccion">PROCEDENCIA POR ESTADO</span>
-            <input type="text" id="nueva-procedencia" placeholder="Ej. Guárico">
+            <select id="nueva-procedencia">
+              <option value="">Seleccione estado...</option>
+              <option value="Amazonas">Amazonas</option>
+              <option value="Anzoátegui">Anzoátegui</option>
+              <option value="Apure">Apure</option>
+              <option value="Aragua">Aragua</option>
+              <option value="Barinas">Barinas</option>
+              <option value="Bolívar">Bolívar</option>
+              <option value="Carabobo">Carabobo</option>
+              <option value="Cojedes">Cojedes</option>
+              <option value="Delta Amacuro">Delta Amacuro</option>
+              <option value="Distrito Capital">Distrito Capital</option>
+              <option value="Falcón">Falcón</option>
+              <option value="Guárico">Guárico</option>
+              <option value="Lara">Lara</option>
+              <option value="Mérida">Mérida</option>
+              <option value="Miranda">Miranda</option>
+              <option value="Monagas">Monagas</option>
+              <option value="Nueva Esparta">Nueva Esparta</option>
+              <option value="Portuguesa">Portuguesa</option>
+              <option value="Sucre">Sucre</option>
+              <option value="Táchira">Táchira</option>
+              <option value="Trujillo">Trujillo</option>
+              <option value="La Guaira">La Guaira</option>
+              <option value="Yaracuy">Yaracuy</option>
+              <option value="Zulia">Zulia</option>
+              <option value="Exterior / Otro">Exterior / Otro</option>
+            </select>
           </div>
+
           <div class="campo-ficha">
             <span class="etiqueta-seccion">NACIONALIDAD</span>
-            <input type="text" id="nueva-nacionalidad" placeholder="Ej. Venezolana">
+            <select id="nueva-nacionalidad">
+              <option value="">Seleccione nacionalidad...</option>
+              <optgroup label="Hispanohablantes (América y resto del mundo)">
+                <option value="Venezolana">Venezolana</option>
+                <option value="Colombiana">Colombiana</option>
+                <option value="Mexicana">Mexicana</option>
+                <option value="Argentina">Argentina</option>
+                <option value="Chilena">Chilena</option>
+                <option value="Peruana">Peruana</option>
+                <option value="Ecuatoriana">Ecuatoriana</option>
+                <option value="Boliviana">Boliviana</option>
+                <option value="Paraguaya">Paraguaya</option>
+                <option value="Uruguaya">Uruguaya</option>
+                <option value="Cubana">Cubana</option>
+                <option value="Dominicana">Dominicana</option>
+                <option value="Puertorriqueña">Puertorriqueña</option>
+                <option value="Costarricense">Costarricense</option>
+                <option value="Panameña">Panameña</option>
+                <option value="Nicaragüense">Nicaragüense</option>
+                <option value="Hondureña">Hondureña</option>
+                <option value="Salvadoreña">Salvadoreña</option>
+                <option value="Guatemalteca">Guatemalteca</option>
+                <option value="Española">Española</option>
+                <option value="Ecuatoguineana">Ecuatoguineana</option>
+              </optgroup>
+              <optgroup label="Resto del Continente Americano">
+                <option value="Estadounidense">Estadounidense</option>
+                <option value="Canadiense">Canadiense</option>
+                <option value="Brasileña">Brasileña</option>
+                <option value="Haitiana">Haitiana</option>
+                <option value="Jamaicana">Jamaicana</option>
+                <option value="Trinitense">Trinitense</option>
+                <option value="Barbadense">Barbadense</option>
+                <option value="Bahameña">Bahameña</option>
+                <option value="Beliceña">Beliceña</option>
+                <option value="Guyanesa">Guyanesa</option>
+                <option value="Surinamesa">Surinamesa</option>
+                <option value="Antiguana">Antiguana</option>
+                <option value="Santaluciana">Santaluciana</option>
+                <option value="Sanvicentina">Sanvicentina</option>
+                <option value="Granadina">Granadina</option>
+                <option value="Dominiquesa">Dominiquesa</option>
+                <option value="San Cristobalense">San Cristobalense</option>
+              </optgroup>
+              <option value="Otra">Otra</option>
+            </select>
+            <input type="text" id="otra-nacionalidad" placeholder="Especifique la nacionalidad" style="display: none; margin-top: 6px;">
           </div>
+
           <div class="campo-ficha">
             <span class="etiqueta-seccion">S.S.O U OTROS</span>
             <input type="text" id="nuevo-sso" placeholder="Ej. IVSS / Ninguno">
           </div>
+
           <div class="campo-ficha">
             <span class="etiqueta-seccion">DIRECCIÓN ACTUAL COMPLETA</span>
             <input type="text" id="nueva-direccion" placeholder="Dirección exacta">
           </div>
+
           <div class="campo-ficha">
             <span class="etiqueta-seccion">TELÉFONO</span>
-            <input type="text" id="nueva-telefono" placeholder="Ej. 0414-0000000">
+            <input type="tel" id="nuevo-telefono" placeholder="Ej. 0414-0000000">
           </div>
+
           <div class="campo-ficha">
             <span class="etiqueta-seccion">AVISAR EN CASO DE EMERGENCIA A</span>
             <input type="text" id="nueva-emergencia-contacto" placeholder="Nombre del familiar">
           </div>
+
           <div class="campo-ficha">
             <span class="etiqueta-seccion">PARENTESCO</span>
-            <input type="text" id="nuevo-parentesco" placeholder="Ej. Madre / Cónyuge">
+            <select id="nuevo-parentesco">
+              <option value="">Seleccione parentesco...</option>
+              <option value="Madre">Madre</option>
+              <option value="Padre">Padre</option>
+              <option value="Cónyuge">Cónyuge</option>
+              <option value="Hijo/a">Hijo/a</option>
+              <option value="Hermano/a">Hermano/a</option>
+              <option value="Abuelo/a">Abuelo/a</option>
+              <option value="Tío/a">Tío/a</option>
+              <option value="Tutor/a">Tutor/a</option>
+              <option value="Otro">Otro</option>
+            </select>
           </div>
+
           <div class="campo-ficha">
             <span class="etiqueta-seccion">DIRECCIÓN Y TELÉFONO (EMERGENCIA)</span>
             <input type="text" id="nueva-emergencia-dir-tel" placeholder="Dirección y teléfono">
           </div>
+
           <div class="campo-ficha">
             <span class="etiqueta-seccion">FECHA ADMISIÓN ANT.</span>
-            <input type="text" id="nueva-fecha-adm-ant" placeholder="Ej. 10/01/2025 o N/A">
+            <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+              <input type="date" id="nueva-fecha-adm-ant" style="flex: 1;">
+              <select id="estado-adm-ant" style="max-width: 145px;">
+                <option value="FECHA">Con fecha</option>
+                <option value="No aplica">No aplica</option>
+                <option value="Sin registro">Sin registro</option>
+              </select>
+            </div>
           </div>
         </div>
 
