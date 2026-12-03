@@ -334,6 +334,10 @@ function mostrarHistoriaClinicaPaciente(bloque, indiceBloque = indiceSeleccionad
       </select>
     `;
 
+  const botonPdfHtml = !editandoHistoriaActual
+    ? `<button type="button" id="btn-descargar-pdf-hc" class="btn-primario btn-mini">Descargar PDF</button>`
+    : "";
+
   const panelEdicionHtml = editandoHistoriaActual
     ? `
       <div style="margin-top: 14px; padding: 12px; background: #f4f7fa; border: 1px solid #111;">
@@ -349,7 +353,7 @@ function mostrarHistoriaClinicaPaciente(bloque, indiceBloque = indiceSeleccionad
 
   destino.innerHTML = `
     <div style="display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 12px;">
-      <button type="button" id="btn-descargar-pdf-hc" class="btn-primario btn-mini">Descargar PDF</button>
+      ${botonPdfHtml}
       <button type="button" id="btn-editar-hc" class="btn-secundario btn-mini">
         ${editandoHistoriaActual ? "Editando historia..." : "Editar historia clínica"}
       </button>
