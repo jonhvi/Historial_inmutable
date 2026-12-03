@@ -8,7 +8,7 @@
 </head>
 <body>
   <div class="contenedor-principal">
-    <!-- Cabecera institucional tipo Historia Clínica -->
+    <!-- Cabecera institucional con Cerrar sesión en la esquina superior derecha -->
     <header class="encabezado-titulo">
       <div class="encabezado-identidad">
         <img src="../assets/icono.webp" alt="Logo Historial Clínico" class="logo-clinica">
@@ -17,9 +17,17 @@
           <h1>Historial Clínico Inmutable</h1>
         </div>
       </div>
-      <div class="encabezado-meta">
-        <span class="etiqueta-ficha">H.C.I. · SISTEMA DE INTEGRIDAD</span>
-        <span class="fecha-sistema">Formato Clínico Digital</span>
+
+      <div class="encabezado-derecha">
+        <div class="encabezado-meta">
+          <span class="etiqueta-ficha">H.C.I. · SISTEMA DE INTEGRIDAD</span>
+          <span class="fecha-sistema">Formato Clínico Digital</span>
+        </div>
+
+        <div id="grupo-sesion-header" class="grupo-sesion" style="display: none;">
+          <span id="usuario-activo" class="badge-usuario"></span>
+          <button type="button" id="boton-logout" class="btn-peligro">Cerrar sesión</button>
+        </div>
       </div>
     </header>
 
@@ -55,21 +63,10 @@
 
     <!-- Aplicación privada -->
     <main id="app-privada" style="display: none;">
-      <!-- Barra superior: Buscador + Sesión -->
-      <section class="barra-superior panel">
-        <div class="grupo-busqueda">
-          <label for="buscador" class="etiqueta-inline">Buscador</label>
-          <input type="text" id="buscador" placeholder="Filtrar por paciente, cédula, diagnóstico, tratamiento o hash...">
-        </div>
-
-        <div class="grupo-sesion">
-          <span id="usuario-activo" class="badge-usuario"></span>
-          <button type="button" id="boton-logout" class="btn-peligro">Cerrar sesión</button>
-        </div>
-      </section>
-
       <!-- Estado de integridad de la cadena -->
-    <!-- Formulario estilo Ficha Hospitalaria / Patología -->
+      <div id="estado" class="banner-estado"></div>
+
+      <!-- 1. Registro del paciente en la parte superior -->
       <section class="ficha-clinica panel">
         <div class="grid-ficha-superior">
           <div class="campo-ficha">
@@ -97,8 +94,8 @@
             <input type="text" id="nueva-edad" placeholder="Ej. 32 años">
           </div>
           <div class="campo-ficha">
-            <span class="etiqueta-seccion">FECHA Y CLINICA U LUGAR DE NACIMIENTO</span>
-            <input type="text" id="nuevo-nacimiento" placeholder="Ej. 12/05/1994 - San Juan de los Morros">
+            <span class="etiqueta-seccion">Fecha y Clinica u Hospital de nacimiento</span>
+            <input type="text" id="nuevo-nacimiento" placeholder="Ej. 12/05/1994 - Hospital Dr. Israel Ranuárez Balza">
           </div>
           <div class="campo-ficha">
             <span class="etiqueta-seccion">PROCEDENCIA POR ESTADO</span>
@@ -138,7 +135,7 @@
           </div>
         </div>
 
-        <!-- Sección 2: Diagnóstico y Tratamiento -->
+        <!-- Diagnóstico y Tratamiento -->
         <div class="grid-ficha-cuerpo">
           <div class="campo-ficha area-cuadricula">
             <span class="etiqueta-seccion">DIAGNÓSTICO CLÍNICO DE ADMISIÓN</span>
@@ -157,9 +154,15 @@
         </div>
       </section>
 
-  
+      <!-- 2. Buscador justo encima de la Cadena de Bloques Clínicos -->
+      <div class="barra-buscador-cadena panel">
+        <div class="grupo-busqueda">
+          <label for="buscador" class="etiqueta-inline">Buscador</label>
+          <input type="text" id="buscador" placeholder="Filtrar por paciente, cédula, diagnóstico, tratamiento o hash...">
+        </div>
+      </div>
 
-      <!-- Zona de Cadena de Bloques -->
+      <!-- 3. Zona de Cadena de Bloques -->
       <section class="zona-cadena">
         <div class="zona-cadena-encabezado">
           <h2>Cadena de Bloques Clínicos</h2>
@@ -168,15 +171,16 @@
         <div id="lista-bloques" class="grid-bloques"></div>
       </section>
 
-      <section id="vista-historia-clinica" class="panel" style="display: none; margin-top: 20px;">
-  <div style="display: flex; justify-content: space-between; align-items: center;">
-    <span class="titulo-pestana">HISTORIA CLÍNICA · PARTE I</span>
-    <button type="button" id="btn-cerrar-historia" class="btn-secundario btn-mini">Ocultar historia</button>
-  </div>
-  <div id="contenido-historia-clinica"></div>
-</section>
+      <!-- 4. Vista de Historia Clínica · Parte I -->
+      <section id="vista-historia-clinica" class="panel" style="display: none;">
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+          <span class="titulo-pestana">HISTORIA CLÍNICA · PARTE I</span>
+          <button type="button" id="btn-cerrar-historia" class="btn-secundario btn-mini">Ocultar historia</button>
+        </div>
+        <div id="contenido-historia-clinica"></div>
+      </section>
 
-      <!-- Panel inferior: Desglose al seleccionar el hash -->
+      <!-- 5. Panel inferior: Desglose al seleccionar el hash -->
       <section class="panel-desglose panel">
         <div class="titulo-pestana">DESGLOSE DEL BLOQUE Y VERIFICACIÓN DE HASH</div>
         <div id="desglose-hash" class="contenido-desglose">

@@ -44,12 +44,14 @@ function mostrarMensajeAcceso(texto, esError = false) {
 function actualizarVistaSesion() {
   const pantallaAcceso = document.getElementById("pantalla-acceso");
   const appPrivada = document.getElementById("app-privada");
+  const grupoSesionHeader = document.getElementById("grupo-sesion-header");
   const etiquetaUsuario = document.getElementById("usuario-activo");
   const usuario = obtenerUsuarioActivo();
 
   if (usuario) {
     if (pantallaAcceso) pantallaAcceso.style.display = "none";
-    if (appPrivada) appPrivada.style.display = "block";
+    if (appPrivada) appPrivada.style.display = "flex";
+    if (grupoSesionHeader) grupoSesionHeader.style.display = "flex";
     if (etiquetaUsuario) etiquetaUsuario.textContent = `Operador: ${usuario}`;
     if (typeof iniciarAppClinica === "function") {
       iniciarAppClinica();
@@ -57,6 +59,7 @@ function actualizarVistaSesion() {
   } else {
     if (pantallaAcceso) pantallaAcceso.style.display = "block";
     if (appPrivada) appPrivada.style.display = "none";
+    if (grupoSesionHeader) grupoSesionHeader.style.display = "none";
     if (etiquetaUsuario) etiquetaUsuario.textContent = "";
   }
 }
