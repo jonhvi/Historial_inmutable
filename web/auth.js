@@ -1,5 +1,6 @@
 const CLAVE_USUARIOS = "hci_usuarios_locales_v1";
 const CLAVE_SESION = "hci_sesion_activa_v1";
+const CLAVE_ROL_SESION = "hci_rol_sesion_v1";
 
 function obtenerUsuarios() {
   try {
@@ -18,11 +19,28 @@ function obtenerUsuarioActivo() {
   return localStorage.getItem(CLAVE_SESION) || "";
 }
 
-function establecerUsuarioActivo(usuario) {
+function obtenerRolUsuarioActivo() {
+  const rolGuardado = (localStorage.getItem(CLAVE_ROL_SESION) || "").trim();
+  if (rolGuardado) return rolGuardado;
+
+  const usuarioActivo = obtenerUsuarioActivo().trim().toLowerCase();
+  if (!usuarioActivo) return "Doctor/a";
+
+  const encontrado = obtenerUsuarios().find(
+    (u) => (u.usuario || "").trim().toLowerCase() === usuarioActivo
+  );
+  return (encontrado?.rol || "").trim() || "Doctor/a";
+}
+
+function establecerUsuarioActivo(usuario, rol = "") {
   if (usuario) {
     localStorage.setItem(CLAVE_SESION, usuario);
+    if (rol) {
+      localStorage.setItem(CLAVE_ROL_SESION, rol);
+    }
   } else {
     localStorage.removeItem(CLAVE_SESION);
+    localStorage.removeItem(CLAVE_ROL_SESION);
   }
 }
 
@@ -47,12 +65,13 @@ function actualizarVistaSesion() {
   const grupoSesionHeader = document.getElementById("grupo-sesion-header");
   const etiquetaUsuario = document.getElementById("usuario-activo");
   const usuario = obtenerUsuarioActivo();
+  const rol = obtenerRolUsuarioActivo();
 
   if (usuario) {
     if (pantallaAcceso) pantallaAcceso.style.display = "none";
     if (appPrivada) appPrivada.style.display = "flex";
     if (grupoSesionHeader) grupoSesionHeader.style.display = "flex";
-    if (etiquetaUsuario) etiquetaUsuario.textContent = `Operador: ${usuario}`;
+    if (etiquetaUsuario) etiquetaUsuario.textContent = `${rol}: ${usuario}`;
     if (typeof iniciarAppClinica === "function") {
       iniciarAppClinica();
     }
@@ -72,6 +91,7 @@ document.addEventListener("DOMContentLoaded", () => {
   if (btnRegistrar) {
     btnRegistrar.addEventListener("click", async () => {
       const usuario = (document.getElementById("reg-usuario")?.value || "").trim();
+      const rol = (document.getElementById("reg-rol")?.value || "Doctor/a").trim();
       const clave = document.getElementById("reg-clave")?.value || "";
 
       if (!usuario || !clave) {
@@ -89,6 +109,7 @@ document.addEventListener("DOMContentLoaded", () => {
       const claveHash = await hashTextoSHA256(clave);
       usuarios.push({
         usuario,
+        rol,
         claveHash,
         creadoEn: new Date().toISOString()
       });
@@ -96,7 +117,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
       document.getElementById("reg-usuario").value = "";
       document.getElementById("reg-clave").value = "";
-      mostrarMensajeAcceso(`Usuario "${usuario}" registrado localmente.`);
+      mostrarMensajeAcceso(`Usuario "${usuario}" (${rol}) registrado localmente.`);
     });
   }
 
@@ -124,7 +145,8 @@ document.addEventListener("DOMContentLoaded", () => {
       if (typeof limpiarVistaHistoriaClinica === "function") {
         limpiarVistaHistoriaClinica();
       }
-      establecerUsuarioActivo(encontrado.usuario);
+      const rolEncontrado = (encontrado.rol || "").trim() || "Doctor/a";
+      establecerUsuarioActivo(encontrado.usuario, rolEncontrado);
       document.getElementById("login-usuario").value = "";
       document.getElementById("login-clave").value = "";
       mostrarMensajeAcceso("");

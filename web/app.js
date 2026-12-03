@@ -24,7 +24,16 @@ function obtenerOperadorActualSeguro() {
     const activo = (obtenerUsuarioActivo() || "").trim();
     if (activo) return activo;
   }
-  return "operador";
+  return "doctor";
+}
+
+function obtenerEtiquetaResponsableActual() {
+  const usuario = obtenerOperadorActualSeguro();
+  const rol =
+    typeof obtenerRolUsuarioActivo === "function"
+      ? obtenerRolUsuarioActivo()
+      : "Doctor/a";
+  return `${rol}: ${usuario}`;
 }
 
 function obtenerBloquesDelOperadorActual() {
@@ -206,7 +215,7 @@ async function agregarNotaAclaratoria(indiceBloque) {
 
   const nota = {
     fecha: sello.fechaHoraCompleta,
-    operador: obtenerOperadorActualSeguro(),
+    operador: obtenerEtiquetaResponsableActual(),
     motivo,
     diagnostico_anterior: bloque.diagnostico ?? "",
     tratamiento_anterior: bloque.tratamiento ?? "",
@@ -333,7 +342,7 @@ async function guardarEdicionHistoriaClinica(indiceBloque) {
   const sello = obtenerFechaYHoraActual();
   bloque.notas_aclaratorias.push({
     fecha: sello.fechaHoraCompleta,
-    operador: obtenerOperadorActualSeguro(),
+    operador: obtenerEtiquetaResponsableActual(),
     motivo: `Edición de historia clínica: ${motivo}`,
     diagnostico_anterior: diagnosticoAnterior,
     tratamiento_anterior: tratamientoAnterior,
@@ -408,7 +417,7 @@ function mostrarHistoriaClinicaPaciente(bloque, indiceBloque = indiceSeleccionad
     : "";
 
   destino.innerHTML = `
-    <div style="display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; margin-top: 10px;">
+    <div style="display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 12px;">
       ${botonPdfHtml}
       <button type="button" id="btn-editar-hc" class="btn-secundario btn-mini">
         ${editandoHistoriaActual ? "Editando historia..." : "Editar historia clínica"}
@@ -626,7 +635,7 @@ async function renderizarCadena() {
 
   if (bannerEstado) {
     if (bloquesOperador.length === 0) {
-      bannerEstado.textContent = "Cadena vacía para este operador: registre el primer bloque clínico para iniciar.";
+      bannerEstado.textContent = "Cadena vacía en esta sesión: registre el primer bloque clínico para iniciar.";
     } else if (cadenaIntegra) {
       bannerEstado.textContent = `Cadena íntegra (${bloquesOperador.length} registro(s) verificados).`;
     } else {
@@ -899,7 +908,7 @@ async function agregarBloqueClinico() {
   const paciente = `${apellidos} ${nombres}`.trim();
 
   if (!cedula || !paciente || !diagnostico || !tratamiento) {
-    alert("Complete cédula (solo números), apellidos y nombres, diagnóstico de admisión e intervención o tratamiento.");
+    alert("Complete cédula, apellidos y nombres, diagnóstico de admisión e intervención o tratamiento.");
     return;
   }
 
@@ -985,18 +994,9 @@ async function agregarBloqueClinico() {
 
   const tipoId = document.getElementById("tipo-identificacion");
   if (tipoId) tipoId.value = "V-";
-  const prefijoExt = document.getElementById("prefijo-no-venezolano");
-  if (prefijoExt) {
-    prefijoExt.value = "E-";
-    prefijoExt.style.display = "none";
-  }
-  const otraNac = document.getElementById("otra-nacionalidad");
-  if (otraNac) otraNac.style.display = "none";
   const estadoAdmAnt = document.getElementById("estado-adm-ant");
   if (estadoAdmAnt) estadoAdmAnt.value = "FECHA";
-  const fechaAdmAntEl = document.getElementById("nueva-fecha-adm-ant");
-  if (fechaAdmAntEl) fechaAdmAntEl.style.display = "inline-block";
-  obtenerCedulaFormateada();
+  configurarRestriccionesFormulario();
 
   await renderizarCadena();
 }

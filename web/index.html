@@ -35,14 +35,26 @@
     <!-- Pantalla de acceso -->
     <section id="pantalla-acceso" class="panel panel-acceso">
       <div class="titulo-pestana">ACCESO AL SISTEMA</div>
-      <p class="descripcion-acceso">Inicie sesión o registre un operador local para consultar y emitir bloques clínicos.</p>
+      <p class="descripcion-acceso">Inicie sesión o registre un personal autorizado para consultar y emitir bloques clínicos.</p>
 
       <div class="grid-acceso">
         <div class="caja-ficha">
-          <span class="etiqueta-seccion">NUEVO OPERADOR</span>
+          <span class="etiqueta-seccion">NUEVO REGISTRO</span>
           <h3>Registrarse</h3>
           <label for="reg-usuario">Usuario</label>
           <input type="text" id="reg-usuario" placeholder="Ej. dr.ruiz">
+
+          <label for="reg-rol">Tipo de médico / personal</label>
+          <select id="reg-rol">
+            <option value="Doctor/a" selected>Doctor/a</option>
+            <option value="Enfermero/a">Enfermero/a</option>
+            <option value="Médico/a Residente">Médico/a Residente</option>
+            <option value="Médico/a Especialista">Médico/a Especialista</option>
+            <option value="Bioanalista">Bioanalista</option>
+            <option value="Paramédico/a">Paramédico/a</option>
+            <option value="Técnico/a en Salud">Técnico/a en Salud</option>
+          </select>
+
           <label for="reg-clave">Clave de acceso</label>
           <input type="password" id="reg-clave" placeholder="Contraseña">
           <button type="button" id="boton-registrar" class="btn-secundario">Registrar usuario</button>
@@ -63,7 +75,7 @@
     </section>
 
     <!-- Aplicación privada -->
-    <main id="app-privada" style="display: none; flex-direction: column; gap: 18px;">
+    <main id="app-privada" style="display: none;">
       <!-- Estado de integridad de la cadena -->
       <div id="estado" class="banner-estado"></div>
 
@@ -77,15 +89,15 @@
 
           <div class="campo-ficha">
             <span class="etiqueta-seccion">CÉDULA DE IDENTIDAD N°</span>
-            <div style="display: flex; gap: 6px; margin-bottom: 6px; flex-wrap: wrap;">
-              <select id="tipo-identificacion" style="flex: 1; min-width: 145px;">
+            <div style="display: flex; gap: 6px; margin-bottom: 6px;">
+              <select id="tipo-identificacion" style="max-width: 175px;">
                 <option value="V-" selected>Venezolano (V-)</option>
                 <option value="NO_VENEZOLANO">No venezolano (Asignación propia)</option>
               </select>
-              <select id="prefijo-no-venezolano" style="display: none; flex: 1; min-width: 140px;">
+              <select id="prefijo-no-venezolano" style="display: none; max-width: 165px;">
                 <option value="E-">Extranjero (E-)</option>
                 <option value="P-">Pasaporte / Doc. (P-)</option>
-                <option value="OTRO">Asignación propia (ID-)</option>
+                <option value="OTRO">Asignación propia</option>
               </select>
             </div>
             <input type="text" id="nueva-cedula" inputmode="numeric" placeholder="Solo números (Ej. 24567890)">
@@ -109,7 +121,7 @@
 
           <div class="campo-ficha">
             <span class="etiqueta-seccion">EDAD</span>
-            <input type="number" id="nueva-edad" min="0" max="130" placeholder="Solo números (Ej. 32)">
+            <input type="number" id="nueva-edad" min="0" max="130" placeholder="Ej. 32">
           </div>
 
           <div class="campo-ficha">
@@ -212,7 +224,7 @@
 
           <div class="campo-ficha">
             <span class="etiqueta-seccion">TELÉFONO</span>
-            <input type="tel" id="nuevo-telefono" placeholder="Ej. 0414-0000000">
+            <input type="tel" id="nuevo-telefono" placeholder="Ej. 04140000000">
           </div>
 
           <div class="campo-ficha">
@@ -243,8 +255,8 @@
 
           <div class="campo-ficha">
             <span class="etiqueta-seccion">FECHA ADMISIÓN ANT.</span>
-            <div style="display: flex; gap: 6px; flex-wrap: wrap;">
-              <input type="date" id="nueva-fecha-adm-ant" style="flex: 1;">
+            <div style="display: flex; gap: 6px;">
+              <input type="date" id="nueva-fecha-adm-ant">
               <select id="estado-adm-ant" style="max-width: 145px;">
                 <option value="FECHA">Con fecha</option>
                 <option value="No aplica">No aplica</option>
