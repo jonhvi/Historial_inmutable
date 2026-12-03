@@ -121,6 +121,9 @@ document.addEventListener("DOMContentLoaded", () => {
         return;
       }
 
+      if (typeof limpiarVistaHistoriaClinica === "function") {
+        limpiarVistaHistoriaClinica();
+      }
       establecerUsuarioActivo(encontrado.usuario);
       document.getElementById("login-usuario").value = "";
       document.getElementById("login-clave").value = "";
@@ -131,6 +134,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
   if (btnLogout) {
     btnLogout.addEventListener("click", () => {
+      if (typeof limpiarVistaHistoriaClinica === "function") {
+        limpiarVistaHistoriaClinica();
+      }
       establecerUsuarioActivo("");
       actualizarVistaSesion();
     });

@@ -19,6 +19,37 @@ function obtenerFechaYHoraActual() {
   };
 }
 
+function obtenerOperadorActualSeguro() {
+  if (typeof obtenerUsuarioActivo === "function") {
+    const activo = (obtenerUsuarioActivo() || "").trim();
+    if (activo) return activo;
+  }
+  return "operador";
+}
+
+function obtenerBloquesDelOperadorActual() {
+  const operadorActual = obtenerOperadorActualSeguro().toLowerCase();
+  return bloquesActuales.filter((b) => {
+    const opBloque = (b.operador || "").trim().toLowerCase();
+    return opBloque === operadorActual;
+  });
+}
+
+function exportarHistoriasParaGit() {
+  const bloquesOperador = obtenerBloquesDelOperadorActual();
+  const contenido = JSON.stringify(bloquesOperador, null, 2);
+  const blob = new Blob([contenido], { type: "application/json;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+
+  const enlace = document.createElement("a");
+  enlace.href = url;
+  enlace.download = `historias_${obtenerOperadorActualSeguro()}_git.json`;
+  document.body.appendChild(enlace);
+  enlace.click();
+  document.body.removeChild(enlace);
+  URL.revokeObjectURL(url);
+}
+
 function normalizarCadenaInicial() {
   const guardada = localStorage.getItem(CLAVE_CADENA_LOCAL);
   if (guardada) {
@@ -122,17 +153,37 @@ async function verificarIntegridadCadena(bloques) {
 }
 
 async function recalcularHashesDesde(indiceInicio) {
-  for (let i = indiceInicio; i < bloquesActuales.length; i++) {
-    if (i > 0) {
-      bloquesActuales[i].hash_anterior = bloquesActuales[i - 1].hash;
+  const operadorActual = obtenerOperadorActualSeguro().toLowerCase();
+  const indicesOperador = [];
+
+  bloquesActuales.forEach((b, idx) => {
+    const opBloque = (b.operador || "").trim().toLowerCase();
+    if (opBloque === operadorActual) {
+      indicesOperador.push(idx);
     }
-    bloquesActuales[i].hash = await calcularHashBloque(bloquesActuales[i]);
+  });
+
+  const posInicio = indicesOperador.indexOf(indiceInicio);
+  const inicioReal = posInicio >= 0 ? posInicio : 0;
+
+  for (let pos = inicioReal; pos < indicesOperador.length; pos++) {
+    const idxActual = indicesOperador[pos];
+    bloquesActuales[idxActual].indice = pos;
+    if (pos > 0) {
+      const idxAnterior = indicesOperador[pos - 1];
+      bloquesActuales[idxActual].hash_anterior = bloquesActuales[idxAnterior].hash;
+    }
+    bloquesActuales[idxActual].hash = await calcularHashBloque(bloquesActuales[idxActual]);
   }
 }
 
 async function agregarNotaAclaratoria(indiceBloque) {
-  const bloque = bloquesActuales[indiceBloque];
+  const bloquesOperador = obtenerBloquesDelOperadorActual();
+  const bloque = bloquesOperador[indiceBloque];
   if (!bloque) return;
+
+  const indiceGlobal = bloquesActuales.indexOf(bloque);
+  if (indiceGlobal < 0) return;
 
   const motivoEl = document.getElementById("nota-motivo");
   const diagEl = document.getElementById("nota-diagnostico");
@@ -155,7 +206,7 @@ async function agregarNotaAclaratoria(indiceBloque) {
 
   const nota = {
     fecha: sello.fechaHoraCompleta,
-    operador: typeof obtenerUsuarioActivo === "function" ? obtenerUsuarioActivo() : "operador",
+    operador: obtenerOperadorActualSeguro(),
     motivo,
     diagnostico_anterior: bloque.diagnostico ?? "",
     tratamiento_anterior: bloque.tratamiento ?? "",
@@ -167,7 +218,7 @@ async function agregarNotaAclaratoria(indiceBloque) {
   if (nuevoTrat) bloque.tratamiento = nuevoTrat;
   bloque.notas_aclaratorias.push(nota);
 
-  await recalcularHashesDesde(indiceBloque);
+  await recalcularHashesDesde(indiceGlobal);
   guardarCadenaLocal(bloquesActuales);
   indiceSeleccionado = indiceBloque;
   await renderizarCadena();
@@ -227,8 +278,12 @@ function descargarHistoriaClinicaPDF() {
 }
 
 async function guardarEdicionHistoriaClinica(indiceBloque) {
-  const bloque = bloquesActuales[indiceBloque];
+  const bloquesOperador = obtenerBloquesDelOperadorActual();
+  const bloque = bloquesOperador[indiceBloque];
   if (!bloque) return;
+
+  const indiceGlobal = bloquesActuales.indexOf(bloque);
+  if (indiceGlobal < 0) return;
 
   const motivo = (document.getElementById("edit-hc-motivo")?.value || "").trim();
   if (!motivo) {
@@ -278,7 +333,7 @@ async function guardarEdicionHistoriaClinica(indiceBloque) {
   const sello = obtenerFechaYHoraActual();
   bloque.notas_aclaratorias.push({
     fecha: sello.fechaHoraCompleta,
-    operador: typeof obtenerUsuarioActivo === "function" ? obtenerUsuarioActivo() : "operador",
+    operador: obtenerOperadorActualSeguro(),
     motivo: `Edición de historia clínica: ${motivo}`,
     diagnostico_anterior: diagnosticoAnterior,
     tratamiento_anterior: tratamientoAnterior,
@@ -287,11 +342,12 @@ async function guardarEdicionHistoriaClinica(indiceBloque) {
   });
 
   editandoHistoriaActual = false;
-  await recalcularHashesDesde(indiceBloque);
+  await recalcularHashesDesde(indiceGlobal);
   guardarCadenaLocal(bloquesActuales);
   indiceSeleccionado = indiceBloque;
   await renderizarCadena();
-  mostrarHistoriaClinicaPaciente(bloquesActuales[indiceBloque], indiceBloque);
+  const bloquesActualizados = obtenerBloquesDelOperadorActual();
+  mostrarHistoriaClinicaPaciente(bloquesActualizados[indiceBloque], indiceBloque);
 }
 
 function mostrarHistoriaClinicaPaciente(bloque, indiceBloque = indiceSeleccionado) {
@@ -502,6 +558,7 @@ function renderizarDesglose(bloque, infoIntegridad, indiceBloque) {
     return;
   }
 
+  const bloquesOperador = obtenerBloquesDelOperadorActual();
   const fecha = bloque.fecha ?? bloque.timestamp ?? "Sin fecha";
   const cedula = bloque.cedula ?? "No especificada";
   const paciente = bloque.paciente ?? (`${bloque.apellidos || ""} ${bloque.nombres || ""}`.trim() || "Sin nombre");
@@ -511,7 +568,7 @@ function renderizarDesglose(bloque, infoIntegridad, indiceBloque) {
   const hashAnterior = bloque.hash_anterior ?? bloque.prev_hash ?? "0";
   const notas = Array.isArray(bloque.notas_aclaratorias) ? bloque.notas_aclaratorias : [];
 
-  const historialPaciente = bloquesActuales.filter((b) => clavePaciente(b) === clavePaciente(bloque));
+  const historialPaciente = bloquesOperador.filter((b) => clavePaciente(b) === clavePaciente(bloque));
 
   const notasHtml = notas.length
     ? notas
@@ -556,21 +613,22 @@ function renderizarDesglose(bloque, infoIntegridad, indiceBloque) {
 }
 
 async function renderizarCadena() {
+  const bloquesOperador = obtenerBloquesDelOperadorActual();
+  const validaciones = await verificarIntegridadCadena(bloquesOperador);
+  const visitasPorPaciente = contarVisitasPorPaciente(bloquesOperador);
+  const cadenaIntegra = validaciones.every((v) => v.valido);
+
   const lista = document.getElementById("lista-bloques");
   const bannerEstado = document.getElementById("estado");
   const filtro = (document.getElementById("buscador")?.value || "").trim().toLowerCase();
 
   if (!lista) return;
 
-  const validaciones = await verificarIntegridadCadena(bloquesActuales);
-  const visitasPorPaciente = contarVisitasPorPaciente(bloquesActuales);
-  const cadenaIntegra = validaciones.every((v) => v.valido);
-
   if (bannerEstado) {
-    if (bloquesActuales.length === 0) {
-      bannerEstado.textContent = "Cadena vacía: registre el primer bloque clínico para iniciar.";
+    if (bloquesOperador.length === 0) {
+      bannerEstado.textContent = "Cadena vacía para este operador: registre el primer bloque clínico para iniciar.";
     } else if (cadenaIntegra) {
-      bannerEstado.textContent = `Cadena íntegra (${bloquesActuales.length} registro(s) verificados).`;
+      bannerEstado.textContent = `Cadena íntegra (${bloquesOperador.length} registro(s) verificados).`;
     } else {
       bannerEstado.textContent = "Advertencia: se detectó una inconsistencia en uno o más registros.";
     }
@@ -578,7 +636,7 @@ async function renderizarCadena() {
 
   lista.innerHTML = "";
 
-  bloquesActuales.forEach((bloque, i) => {
+  bloquesOperador.forEach((bloque, i) => {
     const info = validaciones[i];
     const clave = clavePaciente(bloque);
     const totalVisitas = clave ? visitasPorPaciente[clave] || 1 : 1;
@@ -660,8 +718,8 @@ async function renderizarCadena() {
     lista.appendChild(tarjeta);
   });
 
-  if (indiceSeleccionado !== null && bloquesActuales[indiceSeleccionado]) {
-    renderizarDesglose(bloquesActuales[indiceSeleccionado], validaciones[indiceSeleccionado], indiceSeleccionado);
+  if (indiceSeleccionado !== null && bloquesOperador[indiceSeleccionado]) {
+    renderizarDesglose(bloquesOperador[indiceSeleccionado], validaciones[indiceSeleccionado], indiceSeleccionado);
   } else {
     renderizarDesglose(null, null, null);
   }
@@ -679,6 +737,14 @@ function limpiarCampos(ids) {
 }
 
 async function agregarBloqueClinico() {
+  const operadorActual = obtenerOperadorActualSeguro();
+  const bloquesOperador = obtenerBloquesDelOperadorActual();
+  const ultimoBloque = bloquesOperador[bloquesOperador.length - 1];
+  const nuevoIndice = bloquesOperador.length;
+  const hashAnterior = ultimoBloque
+    ? (ultimoBloque.hash || (await calcularHashBloque(ultimoBloque)))
+    : "0";
+
   const historiaNum = leerValor("nueva-historia-num");
   const cedula = leerValor("nueva-cedula");
   const servicio = leerValor("nuevo-servicio");
@@ -690,7 +756,7 @@ async function agregarBloqueClinico() {
   const nacionalidad = leerValor("nueva-nacionalidad");
   const sso = leerValor("nuevo-sso");
   const direccion = leerValor("nueva-direccion");
-  const telefono = leerValor("nuevo-telefono");
+  const telefono = leerValor("nueva-telefono");
   const emergenciaContacto = leerValor("nueva-emergencia-contacto");
   const parentesco = leerValor("nuevo-parentesco");
   const emergenciaDirTel = leerValor("nueva-emergencia-dir-tel");
@@ -716,11 +782,6 @@ async function agregarBloqueClinico() {
   }
 
   const selloTiempo = obtenerFechaYHoraActual();
-  const ultimoBloque = bloquesActuales[bloquesActuales.length - 1];
-  const nuevoIndice = bloquesActuales.length;
-  const hashAnterior = ultimoBloque
-    ? (ultimoBloque.hash || (await calcularHashBloque(ultimoBloque)))
-    : "0";
 
   const nuevoBloque = {
     indice: nuevoIndice,
@@ -757,7 +818,7 @@ async function agregarBloqueClinico() {
     hora_salida: horaSalida,
     firma_jefe_depto: firmaJefeDepto,
     anatomo_patologico: anatomoPatologico,
-    operador: typeof obtenerUsuarioActivo === "function" ? obtenerUsuarioActivo() : "operador",
+    operador: operadorActual,
     notas_aclaratorias: [],
     hash_anterior: hashAnterior
   };
@@ -766,7 +827,7 @@ async function agregarBloqueClinico() {
 
   bloquesActuales.push(nuevoBloque);
   guardarCadenaLocal(bloquesActuales);
-  indiceSeleccionado = bloquesActuales.length - 1;
+  indiceSeleccionado = bloquesOperador.length;
 
   limpiarCampos([
     "nueva-historia-num",
@@ -802,7 +863,23 @@ async function agregarBloqueClinico() {
   await renderizarCadena();
 }
 
+function limpiarVistaHistoriaClinica() {
+  indiceSeleccionado = null;
+  editandoHistoriaActual = false;
+
+  const seccion = document.getElementById("vista-historia-clinica");
+  const destino = document.getElementById("contenido-historia-clinica");
+
+  if (destino) {
+    destino.innerHTML = "";
+  }
+  if (seccion) {
+    seccion.style.display = "none";
+  }
+}
+
 function iniciarAppClinica() {
+  limpiarVistaHistoriaClinica();
   bloquesActuales = normalizarCadenaInicial();
   renderizarCadena();
 }
@@ -811,6 +888,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const btnAgregar = document.getElementById("boton-agregar");
   const inputBuscador = document.getElementById("buscador");
   const btnCerrarHistoria = document.getElementById("btn-cerrar-historia");
+  const btnExportarGit = document.getElementById("btn-exportar-git");
 
   if (btnAgregar) {
     btnAgregar.addEventListener("click", agregarBloqueClinico);
@@ -824,10 +902,12 @@ document.addEventListener("DOMContentLoaded", () => {
 
   if (btnCerrarHistoria) {
     btnCerrarHistoria.addEventListener("click", () => {
-      editandoHistoriaActual = false;
-      const seccion = document.getElementById("vista-historia-clinica");
-      if (seccion) seccion.style.display = "none";
+      limpiarVistaHistoriaClinica();
     });
+  }
+
+  if (btnExportarGit) {
+    btnExportarGit.addEventListener("click", exportarHistoriasParaGit);
   }
 
   if (typeof obtenerUsuarioActivo === "function" && obtenerUsuarioActivo()) {
