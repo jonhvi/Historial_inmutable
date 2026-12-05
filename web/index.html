@@ -2,40 +2,43 @@
 <html lang="es">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Historial Clínico Inmutable</title>
     <link rel="stylesheet" href="estilos.css">
 </head>
 <body>
-    <h1>Historial Clínico Inmutable</h1>
-
-    <div class="panel">
-        <input type="text" id="buscador" placeholder="Buscar por paciente...">
-        <div id="estado"></div>
-
-        <div class="acciones">
-            <input type="text" id="nuevo-paciente" placeholder="Nombre del paciente">
-            <input type="text" id="nuevo-diagnostico" placeholder="Diagnóstico">
-            <input type="text" id="nuevo-tratamiento" placeholder="Médico / Tratamiento">
-            <button id="boton-agregar">Agregar consulta</button>
+    <header class="cabecera">
+        <div class="marca">
+            <div>
+                <h1>Historial Clínico Inmutable</h1>
+                <p>Registro médico auditable con cadena de bloques SHA-256</p>
+            </div>
         </div>
+        <div id="estado-cadena" class="estado-cadena">Verificando cadena...</div>
+    </header>
 
-        <div class="acciones">
-            <label for="archivo-excel">Cargar consultas desde Excel:</label>
-            <input type="file" id="archivo-excel" accept=".xlsx,.xls">
-            <button id="boton-descargar" disabled>Descargar cadena.json</button>
-        </div>
-        <p id="mensaje-importacion"></p>
+    <div class="cuerpo">
+        <aside class="lateral">
+            <section class="tarjeta">
+                <label class="etiqueta" for="buscador">Buscar paciente o ingreso</label>
+                <input type="search" id="buscador" placeholder="Nombre, cédula, historia, servicio...">
+                <p id="conteo" class="ayuda"></p>
+            </section>
+            <div id="lista-pacientes"></div>
+        </aside>
+
+        <main id="principal" class="principal"></main>
     </div>
 
-    <div class="fila-cadena" id="fila-cadena"></div>
+    <footer class="pie">
+        <span id="generado"></span>
+    </footer>
 
-    <div id="detalle">
-        <h2>Detalle del bloque</h2>
-        <div id="contenido-detalle">Haz clic en un bloque para ver sus datos y hashes completos.</div>
-    </div>
-
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
     <script src="datos.js"></script>
+    <script src="documentos.js"></script>
+    <script src="usuarios.js"></script>
+    <script src="admision.js"></script>
+    <script src="ficha.js"></script>
     <script src="app.js"></script>
 </body>
 </html>
