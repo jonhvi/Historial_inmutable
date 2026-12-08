@@ -231,6 +231,10 @@ async function guardarAdmisionDesdeWeb(datosForm) {
             motivo_admision: datosForm.motivo_admision || "Evaluación clínica inicial.",
             enfermedad_actual: datosForm.motivo_admision || "Evaluación clínica inicial.",
             diagnostico_admision: datosForm.diagnostico_admision || "Pendiente de confirmación.",
+            antecedentes_heredofamiliares: datosForm.antecedentes_heredofamiliares || "",
+            antecedentes_patologicos: datosForm.antecedentes_patologicos || "",
+            antecedentes_no_patologicos: datosForm.antecedentes_no_patologicos || "",
+            antecedentes_gineco_obstetricos: datosForm.antecedentes_gineco_obstetricos || "",
         };
 
         const idx = DATOS.cadena.length;
@@ -611,6 +615,34 @@ function pintarAuditoria() {
     return agregar(tarjeta, detalles);
 }
 
+function pintarLogoCentro() {
+    const caja = crear("div");
+    caja.style.display = "flex";
+    caja.style.flexDirection = "column";
+    caja.style.justifyContent = "center";
+    caja.style.alignItems = "center";
+    caja.style.margin = "24px auto 12px";
+
+    const img = document.createElement("img");
+    img.src = "../assets/logito(2).png";
+    img.alt = "Logo central";
+    img.style.maxWidth = "260px";
+    img.style.width = "100%";
+    img.style.height = "auto";
+
+    const aviso = crear("p", "ayuda");
+    aviso.style.display = "none";
+
+    img.addEventListener("error", function () {
+        aviso.style.display = "block";
+        aviso.textContent = "No cargó la imagen: " + img.src;
+    });
+
+    caja.appendChild(img);
+    caja.appendChild(aviso);
+    return caja;
+}
+
 function pintarPrincipal() {
     const principal = document.getElementById("principal");
     if (!principal) { return; }
@@ -650,6 +682,7 @@ function pintarPrincipal() {
         principal.appendChild(pintarInicio());
     }
     principal.appendChild(pintarAuditoria());
+    principal.appendChild(pintarLogoCentro());
 }
 
 function seleccionar(indice) {

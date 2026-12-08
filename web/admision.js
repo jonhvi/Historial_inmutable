@@ -257,6 +257,39 @@ function construirFormularioAdmision(contenedor, alEnviar) {
   sec4.grilla.appendChild(crearCampoAdmision("Diagnóstico de admisión", txtDiag, true));
   form.appendChild(sec4.seccion);
 
+  const secAntecedentes = crearSeccionAdmision("Antecedentes clínicos");
+  const txtHeredofamiliares = crearTextareaAdmision("adm-antecedentes-heredofamiliares", 3);
+  const txtPatologicos = crearTextareaAdmision("adm-antecedentes-patologicos", 3);
+  const txtNoPatologicos = crearTextareaAdmision("adm-antecedentes-no-patologicos", 3);
+  const txtGinecoObstetricos = crearTextareaAdmision("adm-antecedentes-gineco-obstetricos", 3);
+
+  secAntecedentes.grilla.appendChild(
+    crearCampoAdmision("Antecedentes heredofamiliares", txtHeredofamiliares, true)
+  );
+  secAntecedentes.grilla.appendChild(
+    crearCampoAdmision("Antecedentes patológicos", txtPatologicos, true)
+  );
+  secAntecedentes.grilla.appendChild(
+    crearCampoAdmision("Antecedentes no patológicos", txtNoPatologicos, true)
+  );
+  secAntecedentes.grilla.appendChild(
+    crearCampoAdmision("Antecedentes gineco-obstétricos", txtGinecoObstetricos, true)
+  );
+  form.appendChild(secAntecedentes.seccion);
+
+  const actualizarGinecoPorSexo = function () {
+    const esMasculino = selSexo.value === "Masculino";
+    txtGinecoObstetricos.disabled = esMasculino;
+    if (esMasculino) {
+      txtGinecoObstetricos.value = "";
+      txtGinecoObstetricos.placeholder = "No aplica para sexo masculino";
+    } else {
+      txtGinecoObstetricos.placeholder = "";
+    }
+  };
+  selSexo.addEventListener("change", actualizarGinecoPorSexo);
+  actualizarGinecoPorSexo();
+
   const msgError = document.createElement("p");
   msgError.id = "adm-error";
   msgError.className = "adm-error";
@@ -268,6 +301,14 @@ function construirFormularioAdmision(contenedor, alEnviar) {
   btnGuardar.className = "boton adm-btn-guardar";
   btnGuardar.textContent = "Guardar admisión";
   form.appendChild(btnGuardar);
+
+  const resetear = function () {
+    form.reset();
+    selSexo.value = "";
+    selNac.value = "";
+    selSeguro.value = "";
+    actualizarGinecoPorSexo();
+  };
 
   form.addEventListener("submit", function (ev) {
     ev.preventDefault();
@@ -293,7 +334,11 @@ function construirFormularioAdmision(contenedor, alEnviar) {
       seguro_entidad: inpEntidad.value.trim(),
       seguro_numero: inpPoliza.value.trim(),
       motivo_admision: txtMotivo.value.trim(),
-      diagnostico_admision: txtDiag.value.trim()
+      diagnostico_admision: txtDiag.value.trim(),
+      antecedentes_heredofamiliares: txtHeredofamiliares.value.trim(),
+      antecedentes_patologicos: txtPatologicos.value.trim(),
+      antecedentes_no_patologicos: txtNoPatologicos.value.trim(),
+      antecedentes_gineco_obstetricos: selSexo.value === "Masculino" ? "" : txtGinecoObstetricos.value.trim()
     };
 
     if (!datos.cedula || !datos.apellidos || !datos.nombres) {
@@ -312,13 +357,6 @@ function construirFormularioAdmision(contenedor, alEnviar) {
       msgError.textContent = "Ingrese un teléfono válido (solo números).";
       return;
     }
-
-    const resetear = function () {
-      form.reset();
-      selSexo.value = "";
-      selNac.value = "";
-      selSeguro.value = "";
-    };
 
     let seInvoco = false;
 

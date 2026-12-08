@@ -924,6 +924,34 @@ const DATOS = {
         "seccion": "Datos clínicos",
         "tipo": "textolargo",
         "obligatorio": true
+      },
+      {
+        "nombre": "antecedentes_heredofamiliares",
+        "etiqueta": "Antecedentes heredofamiliares",
+        "seccion": "Antecedentes heredofamiliares",
+        "tipo": "textolargo",
+        "obligatorio": false
+      },
+      {
+        "nombre": "antecedentes_patologicos",
+        "etiqueta": "Antecedentes patológicos",
+        "seccion": "Antecedentes patológicos",
+        "tipo": "textolargo",
+        "obligatorio": false
+      },
+      {
+        "nombre": "antecedentes_no_patologicos",
+        "etiqueta": "Antecedentes no patológicos",
+        "seccion": "Antecedentes no patológicos",
+        "tipo": "textolargo",
+        "obligatorio": false
+      },
+      {
+        "nombre": "antecedentes_gineco_obstetricos",
+        "etiqueta": "Antecedentes gineco-obstétricos",
+        "seccion": "Antecedentes gineco-obstétricos",
+        "tipo": "textolargo",
+        "obligatorio": false
       }
     ],
     "egreso": [
