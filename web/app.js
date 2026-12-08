@@ -1,4 +1,4 @@
-/*
+/* asegurarBotonNuevoPaciente()
  * app.js - Estado principal, utilidades base, barra lateral, inicio y auditoría.
  */
 
@@ -9,6 +9,7 @@ const pantalla = {
     usuarios: USUARIOS_INICIALES.slice(),
     errorLogin: "",
     avisoLogin: "",
+    nuevaAdmision: false,
 };
 
 const ETIQUETAS = {};
@@ -417,6 +418,7 @@ function asegurarBotonNuevoPaciente() {
     boton.style.marginTop = "8px";
     boton.addEventListener("click", function () {
         pantalla.seleccion = null;
+        pantalla.nuevaAdmision = true;
         pintarLateral();
         pintarPrincipal();
         window.scrollTo(0, 0);
@@ -531,6 +533,7 @@ function pintarInicio() {
     botonCambiarPerfil.addEventListener("click", function () {
         pantalla.usuarioActivo = null;
         pantalla.seleccion = null;
+        pantalla.nuevaAdmision = false;
         pintarEstadoCadena();
         pintarLateral();
         pintarPrincipal();
@@ -545,9 +548,9 @@ function pintarInicio() {
 
     if (r.ingresos === 0) {
         tarjeta.appendChild(crear("div", "vacio",
-            "Este usuario aún no tiene historias clínicas registradas. Registre un nuevo paciente abajo."));
+            "Este usuario aún no tiene historias clínicas registradas. Pulse «+ Nuevo paciente» para añadir una."));
     } else {
-        tarjeta.appendChild(crear("p", "", "Seleccione un ingreso en la lista de la izquierda para ver su historia clínica, o añada un nuevo paciente abajo."));
+        tarjeta.appendChild(crear("p", "", "Seleccione un ingreso en la lista de la izquierda para ver su historia clínica, o pulse «+ Nuevo paciente» para añadir uno."));
     }
 
     const indicadores = crear("div", "indicadores");
@@ -564,11 +567,7 @@ function pintarInicio() {
     }
     tarjeta.appendChild(indicadores);
 
-    const contenedor = crear("div");
-    const cajaAdmision = crear("div");
-    agregar(contenedor, tarjeta, cajaAdmision);
-    pintarPanelNuevoPaciente(cajaAdmision, null);
-    return contenedor;
+    return tarjeta;
 }
 
 function agregarTabla(bloques) {
@@ -629,7 +628,24 @@ function pintarPrincipal() {
     }
 
     if (ficha) {
+        pantalla.nuevaAdmision = false;
         pintarFicha(ficha);
+    } else if (pantalla.nuevaAdmision) {
+        const cajaAdmision = crear("div");
+        const barraVolver = crear("div", "tarjeta");
+        const btnVolver = crear("button", "boton secundario", "Volver al resumen");
+        btnVolver.type = "button";
+        btnVolver.addEventListener("click", function () {
+            pantalla.nuevaAdmision = false;
+            pintarLateral();
+            pintarPrincipal();
+        });
+        barraVolver.appendChild(btnVolver);
+        principal.appendChild(barraVolver);
+        principal.appendChild(cajaAdmision);
+        pintarPanelNuevoPaciente(cajaAdmision, function (_datos, _resetear) {
+            pantalla.nuevaAdmision = false;
+        });
     } else {
         principal.appendChild(pintarInicio());
     }
@@ -640,6 +656,7 @@ function seleccionar(indice) {
     const fichaCandidata = DATOS.fichas && DATOS.fichas[String(indice)];
     if (!fichaCandidata || !perteneceAUsuarioActivo(fichaCandidata)) {
         pantalla.seleccion = null;
+        pantalla.nuevaAdmision = false;
         pintarLateral();
         pintarPrincipal();
         return;
