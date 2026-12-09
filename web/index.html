@@ -1,328 +1,44 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Historial Clínico Inmutable</title>
-  <link rel="stylesheet" href="estilos.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Historial Clínico Inmutable</title>
+    <link rel="stylesheet" href="estilos.css">
 </head>
 <body>
-  <div class="contenedor-principal">
-    <!-- Cabecera institucional con Cerrar sesión en la esquina superior derecha -->
-    <header class="encabezado-titulo">
-      <div class="encabezado-identidad">
-        <img src="../assets/icono.webp" alt="Logo Historial Clínico" class="logo-clinica">
-        <div>
-          <span class="subtitulo-institucional">Registro Médico Verificable · Cadena SHA-256</span>
-          <h1>Historial Clínico Inmutable</h1>
+    <header class="cabecera">
+        <div class="marca">
+            <div>
+                <h1>Historial Clínico Inmutable</h1>
+                <p>Registro médico auditable con cadena de bloques SHA-256</p>
+            </div>
         </div>
-      </div>
-
-      <div class="encabezado-derecha">
-        <div class="encabezado-meta">
-          <span class="etiqueta-ficha">H.C.I. · SISTEMA DE INTEGRIDAD</span>
-          <span class="fecha-sistema">Formato Clínico Digital</span>
-        </div>
-
-        <div id="grupo-sesion-header" class="grupo-sesion" style="display: none;">
-          <span id="usuario-activo" class="badge-usuario"></span>
-          <button type="button" id="btn-exportar-git" class="btn-secundario">Exportar para Git</button>
-          <button type="button" id="boton-logout" class="btn-peligro">Cerrar sesión</button>
-        </div>
-      </div>
+        <div id="estado-cadena" class="estado-cadena">Verificando cadena...</div>
     </header>
 
-    <!-- Pantalla de acceso -->
-    <section id="pantalla-acceso" class="panel panel-acceso">
-      <div class="titulo-pestana">ACCESO AL SISTEMA</div>
-      <p class="descripcion-acceso">Inicie sesión o registre un personal autorizado para consultar y emitir bloques clínicos.</p>
+    <div class="cuerpo">
+        <aside class="lateral">
+            <section class="tarjeta">
+                <label class="etiqueta" for="buscador">Buscar paciente o ingreso</label>
+                <input type="search" id="buscador" placeholder="Nombre, cédula, historia, servicio...">
+                <p id="conteo" class="ayuda"></p>
+            </section>
+            <div id="lista-pacientes"></div>
+        </aside>
 
-      <div class="grid-acceso">
-        <div class="caja-ficha">
-          <span class="etiqueta-seccion">NUEVO REGISTRO</span>
-          <h3>Registrarse</h3>
-          <label for="reg-usuario">Usuario</label>
-          <input type="text" id="reg-usuario" placeholder="Ej. dr.ruiz">
+        <main id="principal" class="principal"></main>
+    </div>
 
-          <label for="reg-rol">Tipo de médico / personal</label>
-          <select id="reg-rol">
-            <option value="Doctor/a" selected>Doctor/a</option>
-            <option value="Enfermero/a">Enfermero/a</option>
-            <option value="Médico/a Residente">Médico/a Residente</option>
-            <option value="Médico/a Especialista">Médico/a Especialista</option>
-            <option value="Bioanalista">Bioanalista</option>
-            <option value="Paramédico/a">Paramédico/a</option>
-            <option value="Técnico/a en Salud">Técnico/a en Salud</option>
-          </select>
+    <footer class="pie">
+        <span id="generado"></span>
+    </footer>
 
-          <label for="reg-clave">Clave de acceso</label>
-          <input type="password" id="reg-clave" placeholder="Contraseña">
-          <button type="button" id="boton-registrar" class="btn-secundario">Registrar usuario</button>
-        </div>
-
-        <div class="caja-ficha">
-          <span class="etiqueta-seccion">INGRESO AUTORIZADO</span>
-          <h3>Iniciar sesión</h3>
-          <label for="login-usuario">Usuario</label>
-          <input type="text" id="login-usuario" placeholder="Ingrese su usuario">
-          <label for="login-clave">Clave de acceso</label>
-          <input type="password" id="login-clave" placeholder="Contraseña">
-          <button type="button" id="boton-login" class="btn-primario">Entrar al sistema</button>
-        </div>
-      </div>
-
-      <p id="mensaje-acceso" class="mensaje-estado"></p>
-    </section>
-
-    <!-- Aplicación privada -->
-    <main id="app-privada" style="display: none;">
-      <!-- Estado de integridad de la cadena -->
-      <div id="estado" class="banner-estado"></div>
-
-      <!-- 1. Registro del paciente en la parte superior -->
-      <section class="ficha-clinica panel">
-        <div class="grid-ficha-superior">
-          <div class="campo-ficha">
-            <span class="etiqueta-seccion">HISTORIA N°</span>
-            <input type="text" id="nueva-historia-num" placeholder="Ej. HC-00124">
-          </div>
-
-          <div class="campo-ficha">
-            <span class="etiqueta-seccion">CÉDULA DE IDENTIDAD N°</span>
-            <div style="display: flex; gap: 6px; margin-bottom: 6px;">
-              <select id="tipo-identificacion" style="max-width: 175px;">
-                <option value="V-" selected>Venezolano (V-)</option>
-                <option value="NO_VENEZOLANO">No venezolano (Asignación propia)</option>
-              </select>
-              <select id="prefijo-no-venezolano" style="display: none; max-width: 165px;">
-                <option value="E-">Extranjero (E-)</option>
-                <option value="P-">Pasaporte / Doc. (P-)</option>
-                <option value="OTRO">Asignación propia</option>
-              </select>
-            </div>
-            <input type="text" id="nueva-cedula" inputmode="numeric" placeholder="Solo números (Ej. 24567890)">
-            <small id="vista-previa-cedula" style="display: block; margin-top: 4px; color: #52616b;">Formato: V-</small>
-          </div>
-
-          <div class="campo-ficha">
-            <span class="etiqueta-seccion">SERVICIO</span>
-            <input type="text" id="nuevo-servicio" placeholder="Ej. Medicina Interna">
-          </div>
-
-          <div class="campo-ficha">
-            <span class="etiqueta-seccion">APELLIDOS</span>
-            <input type="text" id="nuevos-apellidos" placeholder="Ej. Pérez González">
-          </div>
-
-          <div class="campo-ficha">
-            <span class="etiqueta-seccion">NOMBRES</span>
-            <input type="text" id="nuevos-nombres" placeholder="Ej. Ana María">
-          </div>
-
-          <div class="campo-ficha">
-            <span class="etiqueta-seccion">EDAD</span>
-            <input type="number" id="nueva-edad" min="0" max="130" placeholder="Ej. 32">
-          </div>
-
-          <div class="campo-ficha">
-            <span class="etiqueta-seccion">Fecha y Clinica u Hospital de nacimiento</span>
-            <input type="text" id="nuevo-nacimiento" placeholder="Ej. 12/05/1994 - Hospital Dr. Israel Ranuárez Balza">
-          </div>
-
-          <div class="campo-ficha">
-            <span class="etiqueta-seccion">PROCEDENCIA POR ESTADO</span>
-            <select id="nueva-procedencia">
-              <option value="">Seleccione estado...</option>
-              <option value="Amazonas">Amazonas</option>
-              <option value="Anzoátegui">Anzoátegui</option>
-              <option value="Apure">Apure</option>
-              <option value="Aragua">Aragua</option>
-              <option value="Barinas">Barinas</option>
-              <option value="Bolívar">Bolívar</option>
-              <option value="Carabobo">Carabobo</option>
-              <option value="Cojedes">Cojedes</option>
-              <option value="Delta Amacuro">Delta Amacuro</option>
-              <option value="Distrito Capital">Distrito Capital</option>
-              <option value="Falcón">Falcón</option>
-              <option value="Guárico">Guárico</option>
-              <option value="Lara">Lara</option>
-              <option value="Mérida">Mérida</option>
-              <option value="Miranda">Miranda</option>
-              <option value="Monagas">Monagas</option>
-              <option value="Nueva Esparta">Nueva Esparta</option>
-              <option value="Portuguesa">Portuguesa</option>
-              <option value="Sucre">Sucre</option>
-              <option value="Táchira">Táchira</option>
-              <option value="Trujillo">Trujillo</option>
-              <option value="La Guaira">La Guaira</option>
-              <option value="Yaracuy">Yaracuy</option>
-              <option value="Zulia">Zulia</option>
-              <option value="Exterior / Otro">Exterior / Otro</option>
-            </select>
-          </div>
-
-          <div class="campo-ficha">
-            <span class="etiqueta-seccion">NACIONALIDAD</span>
-            <select id="nueva-nacionalidad">
-              <option value="">Seleccione nacionalidad...</option>
-              <optgroup label="Hispanohablantes (América y resto del mundo)">
-                <option value="Venezolana">Venezolana</option>
-                <option value="Colombiana">Colombiana</option>
-                <option value="Mexicana">Mexicana</option>
-                <option value="Argentina">Argentina</option>
-                <option value="Chilena">Chilena</option>
-                <option value="Peruana">Peruana</option>
-                <option value="Ecuatoriana">Ecuatoriana</option>
-                <option value="Boliviana">Boliviana</option>
-                <option value="Paraguaya">Paraguaya</option>
-                <option value="Uruguaya">Uruguaya</option>
-                <option value="Cubana">Cubana</option>
-                <option value="Dominicana">Dominicana</option>
-                <option value="Puertorriqueña">Puertorriqueña</option>
-                <option value="Costarricense">Costarricense</option>
-                <option value="Panameña">Panameña</option>
-                <option value="Nicaragüense">Nicaragüense</option>
-                <option value="Hondureña">Hondureña</option>
-                <option value="Salvadoreña">Salvadoreña</option>
-                <option value="Guatemalteca">Guatemalteca</option>
-                <option value="Española">Española</option>
-                <option value="Ecuatoguineana">Ecuatoguineana</option>
-              </optgroup>
-              <optgroup label="Resto del Continente Americano">
-                <option value="Estadounidense">Estadounidense</option>
-                <option value="Canadiense">Canadiense</option>
-                <option value="Brasileña">Brasileña</option>
-                <option value="Haitiana">Haitiana</option>
-                <option value="Jamaicana">Jamaicana</option>
-                <option value="Trinitense">Trinitense</option>
-                <option value="Barbadense">Barbadense</option>
-                <option value="Bahameña">Bahameña</option>
-                <option value="Beliceña">Beliceña</option>
-                <option value="Guyanesa">Guyanesa</option>
-                <option value="Surinamesa">Surinamesa</option>
-                <option value="Antiguana">Antiguana</option>
-                <option value="Santaluciana">Santaluciana</option>
-                <option value="Sanvicentina">Sanvicentina</option>
-                <option value="Granadina">Granadina</option>
-                <option value="Dominiquesa">Dominiquesa</option>
-                <option value="San Cristobalense">San Cristobalense</option>
-              </optgroup>
-              <option value="Otra">Otra</option>
-            </select>
-            <input type="text" id="otra-nacionalidad" placeholder="Especifique la nacionalidad" style="display: none; margin-top: 6px;">
-          </div>
-
-          <div class="campo-ficha">
-            <span class="etiqueta-seccion">S.S.O U OTROS</span>
-            <input type="text" id="nuevo-sso" placeholder="Ej. IVSS / Ninguno">
-          </div>
-
-          <div class="campo-ficha">
-            <span class="etiqueta-seccion">DIRECCIÓN ACTUAL COMPLETA</span>
-            <input type="text" id="nueva-direccion" placeholder="Dirección exacta">
-          </div>
-
-          <div class="campo-ficha">
-            <span class="etiqueta-seccion">TELÉFONO</span>
-            <input type="tel" id="nuevo-telefono" placeholder="Ej. 04140000000">
-          </div>
-
-          <div class="campo-ficha">
-            <span class="etiqueta-seccion">AVISAR EN CASO DE EMERGENCIA A</span>
-            <input type="text" id="nueva-emergencia-contacto" placeholder="Nombre del familiar">
-          </div>
-
-          <div class="campo-ficha">
-            <span class="etiqueta-seccion">PARENTESCO</span>
-            <select id="nuevo-parentesco">
-              <option value="">Seleccione parentesco...</option>
-              <option value="Madre">Madre</option>
-              <option value="Padre">Padre</option>
-              <option value="Cónyuge">Cónyuge</option>
-              <option value="Hijo/a">Hijo/a</option>
-              <option value="Hermano/a">Hermano/a</option>
-              <option value="Abuelo/a">Abuelo/a</option>
-              <option value="Tío/a">Tío/a</option>
-              <option value="Tutor/a">Tutor/a</option>
-              <option value="Otro">Otro</option>
-            </select>
-          </div>
-
-          <div class="campo-ficha">
-            <span class="etiqueta-seccion">DIRECCIÓN Y TELÉFONO (EMERGENCIA)</span>
-            <input type="text" id="nueva-emergencia-dir-tel" placeholder="Dirección y teléfono">
-          </div>
-
-          <div class="campo-ficha">
-            <span class="etiqueta-seccion">FECHA ADMISIÓN ANT.</span>
-            <div style="display: flex; gap: 6px;">
-              <input type="date" id="nueva-fecha-adm-ant">
-              <select id="estado-adm-ant" style="max-width: 145px;">
-                <option value="FECHA">Con fecha</option>
-                <option value="No aplica">No aplica</option>
-                <option value="Sin registro">Sin registro</option>
-              </select>
-            </div>
-          </div>
-        </div>
-
-        <!-- Diagnóstico y Tratamiento -->
-        <div class="grid-ficha-cuerpo">
-          <div class="campo-ficha area-cuadricula">
-            <span class="etiqueta-seccion">DIAGNÓSTICO CLÍNICO DE ADMISIÓN</span>
-            <textarea id="nuevo-diagnostico" rows="4" placeholder="Describa el diagnóstico clínico, hallazgos principales o patología..."></textarea>
-          </div>
-
-          <div class="campo-ficha area-cuadricula">
-            <span class="etiqueta-seccion">INTERVENCIÓN O TRATAMIENTO INDICADO</span>
-            <textarea id="nuevo-tratamiento" rows="4" placeholder="Indique medicación, reposo, estudios o conducta terapéutica..."></textarea>
-          </div>
-        </div>
-
-        <div class="ficha-pie">
-          <span class="firma-linea">Firma / Sello Digital del Médico Tratante</span>
-          <button type="button" id="boton-agregar" class="btn-primario">Emitir y sellar bloque clínico</button>
-        </div>
-      </section>
-
-      <!-- 2. Buscador justo encima de la Cadena de Bloques Clínicos -->
-      <div class="barra-buscador-cadena panel">
-        <div class="grupo-busqueda">
-          <label for="buscador" class="etiqueta-inline">Buscador</label>
-          <input type="text" id="buscador" placeholder="Filtrar por paciente, cédula, diagnóstico, tratamiento o hash...">
-        </div>
-      </div>
-
-      <!-- 3. Zona de Cadena de Bloques -->
-      <section class="zona-cadena">
-        <div class="zona-cadena-encabezado">
-          <h2>Cadena de Bloques Clínicos</h2>
-          <span>Seleccione cualquier bloque para inspeccionar su desglose criptográfico o registrar una corrección</span>
-        </div>
-        <div id="lista-bloques" class="grid-bloques"></div>
-      </section>
-
-      <!-- 4. Vista de Historia Clínica · Parte I -->
-      <section id="vista-historia-clinica" class="panel" style="display: none;">
-        <div style="display: flex; justify-content: space-between; align-items: center;">
-          <span class="titulo-pestana">HISTORIA CLÍNICA · PARTE I</span>
-          <button type="button" id="btn-cerrar-historia" class="btn-secundario btn-mini">Ocultar historia</button>
-        </div>
-        <div id="contenido-historia-clinica"></div>
-      </section>
-
-      <!-- 5. Panel inferior: Desglose al seleccionar el hash -->
-      <section class="panel-desglose panel">
-        <div class="titulo-pestana">DESGLOSE DEL BLOQUE Y VERIFICACIÓN DE HASH</div>
-        <div id="desglose-hash" class="contenido-desglose">
-          <p class="placeholder-desglose">Seleccione un bloque de la cadena superior para visualizar el desglose completo de sus campos, timestamp, hash actual y hash anterior.</p>
-        </div>
-      </section>
-    </main>
-  </div>
-
-  <script src="datos.js"></script>
-  <script src="auth.js"></script>
-  <script src="app.js"></script>
+    <script src="datos.js"></script>
+    <script src="documentos.js"></script>
+    <script src="usuarios.js"></script>
+    <script src="admision.js"></script>
+    <script src="ficha.js"></script>
+    <script src="app.js"></script>
 </body>
 </html>

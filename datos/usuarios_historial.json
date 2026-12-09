@@ -1,0 +1,46 @@
+{
+  "actualizado_en": "2026-12-03 02:56:48",
+  "usuario_activo": {
+    "id": "usr-1",
+    "nombre": "Jonh",
+    "usuario": "jonh",
+    "rol": "Médico",
+    "servicio": "Medicina Interna",
+    "doctor_responsable": ""
+  },
+  "usuarios": [
+    {
+      "id": "usr-1",
+      "nombre": "Jonh",
+      "usuario": "jonh",
+      "rol": "Médico",
+      "servicio": "Medicina Interna",
+      "doctor_responsable": ""
+    },
+    {
+      "id": "usr-2",
+      "nombre": "Dra. Ana Pérez",
+      "usuario": "aperez",
+      "rol": "Médico",
+      "servicio": "Emergencia",
+      "doctor_responsable": ""
+    },
+    {
+      "id": "usr-3",
+      "nombre": "Enf. Carlos Ruiz",
+      "usuario": "cruiz",
+      "rol": "Enfermería",
+      "servicio": "Medicina Interna",
+      "doctor_responsable": "Jonh"
+    },
+    {
+      "id": "usr-4-1796266541818",
+      "nombre": "Elena",
+      "usuario": "@elena",
+      "rol": "Enfermería",
+      "servicio": "Medicina Interna",
+      "doctor_responsable": "Jonh",
+      "creado_en": "2026-12-03 02:55:41"
+    }
+  ]
+}
