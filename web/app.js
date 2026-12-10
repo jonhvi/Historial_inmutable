@@ -373,23 +373,82 @@ function crearCampoTextarea(etiquetaTexto, placeholder, valorInicial, filas) {
     agregar(grupo, etiqueta, entrada);
     return { grupo, entrada };
 }
+function cerrarSesion() {
+    pantalla.usuarioActivo = null;
+    pantalla.seleccion = null;
+    pantalla.nuevaAdmision = false;
+    pantalla.vistaHistorialCedula = null;
+    pantalla.errorLogin = "";
+    pantalla.avisoLogin = "";
+    try {
+        localStorage.removeItem("hc_estado_vista");
+    } catch (_e) {
+        // Ignorar errores de almacenamiento
+    }
+    pintarEstadoCadena();
+    pintarLateral();
+    pintarPrincipal();
+    window.scrollTo(0, 0);
+}
+
+function asegurarBotonCerrarSesionCabecera() {
+    const cabecera = document.querySelector("header.cabecera, .cabecera");
+    const estadoCadena = document.getElementById("estado-cadena");
+    if (!cabecera) { return; }
+
+    let grupoDerecha = document.getElementById("cabecera-derecha");
+    if (!grupoDerecha) {
+        grupoDerecha = crear("div", "cabecera-derecha");
+        grupoDerecha.id = "cabecera-derecha";
+        cabecera.appendChild(grupoDerecha);
+    }
+
+    if (estadoCadena && estadoCadena.parentElement !== grupoDerecha) {
+        grupoDerecha.appendChild(estadoCadena);
+    }
+
+    let acciones = document.getElementById("acciones-barra-superior");
+    if (!acciones) {
+        acciones = crear("div", "acciones-barra-superior");
+        acciones.id = "acciones-barra-superior";
+        grupoDerecha.appendChild(acciones);
+    }
+
+    let btnCerrar = document.getElementById("btn-cerrar-sesion-top");
+    if (!btnCerrar) {
+        btnCerrar = crear("button", "btn-barra-superior", "Cerrar sesión");
+        btnCerrar.id = "btn-cerrar-sesion-top";
+        btnCerrar.type = "button";
+        btnCerrar.addEventListener("click", cerrarSesion);
+        acciones.appendChild(btnCerrar);
+    }
+
+    const sesionActiva = Boolean(pantalla.usuarioActivo);
+    acciones.style.display = sesionActiva ? "flex" : "none";
+    btnCerrar.hidden = !sesionActiva;
+    btnCerrar.style.display = sesionActiva ? "inline-flex" : "none";
+}
 
 function pintarEstadoCadena() {
     const caja = document.getElementById("estado-cadena");
-    if (!caja) { return; }
+    if (!caja) {
+        asegurarBotonCerrarSesionCabecera();
+        return;
+    }
     if (!pantalla.usuarioActivo) {
         caja.className = "estado-cadena";
         caja.textContent = "Acceso previo · Seleccione o cree un usuario";
-        return;
-    }
-    const danados = DATOS.danados || [];
-    if (danados.length === 0) {
-        caja.className = "estado-cadena ok";
-        caja.textContent = "Cadena íntegra · " + DATOS.cadena.length + " bloques · " + pantalla.usuarioActivo.nombre;
     } else {
-        caja.className = "estado-cadena mal";
-        caja.textContent = "Integridad comprometida · bloques " + danados[0] + " a " + danados[danados.length - 1];
+        const danados = DATOS.danados || [];
+        if (danados.length === 0) {
+            caja.className = "estado-cadena ok";
+            caja.textContent = "Cadena íntegra · " + DATOS.cadena.length + " bloques · " + pantalla.usuarioActivo.nombre;
+        } else {
+            caja.className = "estado-cadena mal";
+            caja.textContent = "Integridad comprometida · bloques " + danados[0] + " a " + danados[danados.length - 1];
+        }
     }
+    asegurarBotonCerrarSesionCabecera();
 }
 
 function coincide(ficha, clave) {
@@ -871,6 +930,7 @@ function iniciar() {
             principal.appendChild(crear("div", "aviso alerta",
                 "No se encontró datos.js. Ejecute primero «python3 main.py» para generarlo y recargue esta página."));
         }
+        asegurarBotonCerrarSesionCabecera();
         return;
     }
     for (const tipo of ["admision", "egreso"]) {
@@ -890,9 +950,20 @@ function iniciar() {
             pintarLateral();
         });
     }
+
+    // Al refrescar la página, siempre se exige iniciar sesión nuevamente
+    try {
+        localStorage.removeItem("hc_estado_vista");
+    } catch (_e) {
+        // Ignorar errores de almacenamiento
+    }
+    pantalla.usuarioActivo = null;
+    pantalla.seleccion = null;
+    pantalla.nuevaAdmision = false;
+    pantalla.vistaHistorialCedula = null;
+
     cargarUsuariosDesdeStorage();
     cargarDatosDesdeStorage();
-    cargarEstadoVistaDesdeStorage();
     pintarEstadoCadena();
     pintarLateral();
     pintarPrincipal();
