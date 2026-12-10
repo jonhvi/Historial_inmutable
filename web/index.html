@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Historial Clínico </title>
+    <link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+    <header class="cabecera">
+        <div class="marca">
+            <div style="text-align: center; margin: 0px 0;">
+                <img src="C:\Users\sitiouno\proyectos_de_desarrollo\02_proyectos\p\Historial_inmutable\assets/logito.webp" alt="Logotipo" style="max-width: 60px; height: auto;">
+            </div>
+            <div>
+                <h1>Historial Clínico </h1>
+                <p>Registro médico auditable con cadena de bloques SHA-256</p>
+            </div>
+        </div>
+        <div id="estado-cadena" class="estado-cadena">Verificando cadena...</div>
+    </header>
+    <div class="cuerpo">
+        <aside class="lateral">
+            <section class="tarjeta">
+                <label class="etiqueta" for="buscador">Buscar paciente o ingreso</label>
+                <input type="search" id="buscador" placeholder="Nombre, cédula, historia, servicio...">
+                <p id="conteo" class="ayuda"></p>
+            </section>
+            <div id="lista-pacientes"></div>
+        </aside>
+
+        <main id="principal" class="principal"></main>
+    </div>
+
+    <footer class="pie">
+        <span id="generado"></span>
+    </footer>
+
+    <script src="datos.js"></script>
+    <script src="documentos.js"></script>
+    <script src="usuarios.js"></script>
+    <script src="admision.js"></script>
+    <script src="ficha.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,800 @@
+/* Estilos del Historial Clínico Inmutable.
+ 
+   Jerarquía de colores (el color siempre significa algo):
+   - Superficies y texto: blanco, gris azulado claro y gris azulado oscuro.
+   - Identidad: azul petróleo (cabecera, títulos, botones).
+   - Verde = íntegro · Ámbar = corrección · Azul = nota · Rojo = integridad rota (solo para eso). */
+ 
+:root {
+    --fondo: #F4F7FA;
+    --superficie: #FFFFFF;
+    --texto: #1F2A37;
+    --suave: #5B6B7B;
+    --linea: #D9E2EC;
+    --primario: #0F4C5C;
+    --primario-oscuro: #0B3A47;
+    --primario-claro: #E6F0F2;
+    --acento: #2A9D8F;
+    --ok: #2E7D32;
+    --ok-fondo: #E8F5E9;
+    --correccion: #8A5300;
+    --correccion-borde: #E0A030;
+    --correccion-fondo: #FFF4E0;
+    --nota: #1565C0;
+    --nota-fondo: #E3F0FF;
+    --alerta: #B71C1C;
+    --alerta-fondo: #FDECEA;
+    --radio: 10px;
+    --sombra: 0 1px 2px rgba(15, 76, 92, 0.08);
+}
+ 
+* { box-sizing: border-box; }
+ 
+body {
+    margin: 0;
+    background: var(--fondo);
+    color: var(--texto);
+    font-family: "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    font-size: 14px;
+    line-height: 1.45;
+}
+ 
+/* ---------- Cabecera ---------- */
+.cabecera {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 14px 24px;
+    background: var(--primario);
+    color: #FFFFFF;
+}
+.marca { display: flex; align-items: center; gap: 14px; }
+.marca h1 { margin: 0; font-size: 20px; letter-spacing: 0.01em; }
+.marca p { margin: 2px 0 0; font-size: 12px; opacity: 0.85; }
+ 
+.estado-cadena {
+    padding: 7px 14px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 700;
+}
+.estado-cadena.ok { background: var(--ok-fondo); color: var(--ok); }
+.estado-cadena.mal { background: var(--alerta-fondo); color: var(--alerta); }
+ 
+/* ---------- Estructura general ---------- */
+.cuerpo {
+    display: flex;
+    align-items: flex-start;
+    gap: 20px;
+    padding: 20px 24px;
+}
+.lateral {
+    flex: 0 0 340px;
+    width: 340px;
+    position: sticky;
+    top: 16px;
+    max-height: calc(100vh - 32px);
+    overflow-y: auto;
+}
+.principal { flex: 1 1 auto; min-width: 0; }
+ 
+.pie {
+    padding: 16px 24px 28px;
+    color: var(--suave);
+    font-size: 12px;
+    text-align: center;
+}
+ 
+/* ---------- Tarjetas y textos ---------- */
+.tarjeta {
+    background: var(--superficie);
+    border: 1px solid var(--linea);
+    border-radius: var(--radio);
+    padding: 16px 18px;
+    margin-bottom: 14px;
+    box-shadow: var(--sombra);
+}
+.tarjeta h2, .hoja h2 {
+    margin: 0 0 12px;
+    padding-bottom: 8px;
+    border-bottom: 2px solid var(--primario-claro);
+    color: var(--primario);
+    font-size: 15px;
+}
+.tarjeta h3 {
+    margin: 14px 0 8px;
+    color: var(--primario);
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+.ayuda { margin: 8px 0 0; color: var(--suave); font-size: 12px; }
+ 
+.etiqueta {
+    display: block;
+    color: var(--suave);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+}
+ 
+input[type="search"],
+textarea.campo-amplio {
+    width: 100%;
+    margin-top: 6px;
+    padding: 9px 12px;
+    border: 1px solid var(--linea);
+    border-radius: 6px;
+    background: #FFFFFF;
+    color: var(--texto);
+    font: inherit;
+}
+
+textarea.campo-amplio {
+    min-height: 92px;
+    resize: vertical;
+    line-height: 1.5;
+}
+
+:focus-visible { outline: 2px solid var(--acento); outline-offset: 2px; }
+ 
+/* ---------- Insignias (chips) ---------- */
+.chip {
+    display: inline-block;
+    padding: 2px 9px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+.chip.ok { background: var(--ok-fondo); color: var(--ok); }
+.chip.correccion { background: var(--correccion-fondo); color: var(--correccion); }
+.chip.nota { background: var(--nota-fondo); color: var(--nota); }
+.chip.alerta { background: var(--alerta-fondo); color: var(--alerta); }
+.chip.primario { background: var(--primario-claro); color: var(--primario); }
+.chip.neutro { background: #EEF2F6; color: #44546A; }
+ 
+/* ---------- Lista de pacientes ---------- */
+.paciente {
+    background: var(--superficie);
+    border: 1px solid var(--linea);
+    border-radius: var(--radio);
+    margin-bottom: 10px;
+    overflow: hidden;
+    box-shadow: var(--sombra);
+}
+.paciente-cabecera { padding: 10px 14px; border-bottom: 1px solid var(--linea); }
+.paciente-nombre { font-weight: 700; }
+.paciente-meta { color: var(--suave); font-size: 12px; }
+ 
+.ingreso {
+    display: block;
+    width: 100%;
+    padding: 9px 14px;
+    border: 0;
+    border-bottom: 1px solid var(--linea);
+    border-left: 4px solid transparent;
+    background: #FFFFFF;
+    color: var(--texto);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+.ingreso:last-child { border-bottom: 0; }
+.ingreso:hover { background: var(--primario-claro); }
+.ingreso.activo { background: var(--primario-claro); border-left-color: var(--primario); }
+.ingreso-linea { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.ingreso-detalle { color: var(--suave); font-size: 12px; }
+ 
+/* ---------- Resumen inicial ---------- */
+.indicadores { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 8px; }
+.indicador {
+    flex: 1 1 140px;
+    padding: 14px 16px;
+    border: 1px solid var(--linea);
+    border-radius: var(--radio);
+    background: var(--superficie);
+}
+.indicador strong { display: block; color: var(--primario); font-size: 26px; line-height: 1.1; }
+.indicador span { color: var(--suave); font-size: 12px; }
+ 
+/* ---------- Hoja de historia clínica ---------- */
+.hoja {
+    background: var(--superficie);
+    border: 2px solid var(--primario);
+    border-radius: var(--radio);
+    overflow: hidden;
+    margin-bottom: 16px;
+}
+.hoja-cabecera {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 16px 20px;
+    background: var(--primario-claro);
+    border-bottom: 2px solid var(--primario);
+}
+.hoja-titulo { margin: 0; color: var(--primario-oscuro); font-size: 12px; font-weight: 700; letter-spacing: 0.08em; }
+.hoja-paciente { margin: 2px 0 4px; color: var(--primario-oscuro); font-size: 22px; }
+.hoja-meta { display: flex; flex-wrap: wrap; gap: 4px 18px; color: var(--suave); font-size: 13px; }
+.hoja-meta strong { color: var(--texto); }
+.hoja-acciones { display: flex; align-items: center; gap: 10px; }
+.hoja-parte { padding: 16px 20px; border-bottom: 1px solid var(--linea); }
+.hoja-parte:last-child { border-bottom: 0; }
+.hoja-parte > h2 { font-size: 14px; letter-spacing: 0.04em; text-transform: uppercase; }
+.registro-info { margin: -4px 0 12px; color: var(--suave); font-size: 12px; }
+ 
+.campos {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+    gap: 12px 18px;
+    margin-bottom: 6px;
+}
+.campo { min-width: 0; }
+.campo.ancho { grid-column: 1 / -1; }
+.campo .valor { margin-top: 2px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.campo.corregido { padding-left: 10px; border-left: 3px solid var(--correccion-borde); }
+.campo .original { margin-top: 2px; color: var(--correccion); font-size: 12px; }
+.campo .original s { opacity: 0.85; }
+ 
+.vacio { padding: 14px; border: 1px dashed var(--linea); border-radius: 8px; color: var(--suave); background: #FAFBFC; }
+ 
+/* ---------- Avisos ---------- */
+.aviso { padding: 12px 16px; border-radius: 8px; margin-bottom: 14px; font-weight: 600; }
+.aviso.alerta { background: var(--alerta-fondo); color: var(--alerta); border: 1px solid var(--alerta); }
+ 
+/* ---------- Correcciones, notas y trazabilidad ---------- */
+.evento { padding: 10px 14px; margin-bottom: 10px; border-radius: 8px; border-left: 4px solid var(--linea); background: #FAFBFC; }
+.evento.correccion { border-left-color: var(--correccion-borde); background: var(--correccion-fondo); }
+.evento.nota { border-left-color: var(--nota); background: var(--nota-fondo); }
+.evento-titulo { font-weight: 700; }
+.evento-meta { color: var(--suave); font-size: 12px; margin-bottom: 4px; }
+.evento ul { margin: 6px 0 0; padding-left: 18px; }
+.cambio-antes { text-decoration: line-through; color: var(--suave); }
+.cambio-despues { font-weight: 700; }
+ 
+.tabla-scroll { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th, td { padding: 8px 10px; border-bottom: 1px solid var(--linea); text-align: left; vertical-align: top; }
+th { background: #F0F4F8; color: var(--suave); font-size: 11px; letter-spacing: 0.05em; text-transform: uppercase; }
+tr.fila-alterada td { background: var(--alerta-fondo); }
+.hash { font-family: Consolas, "Courier New", monospace; font-size: 12px; color: var(--suave); }
+ 
+details.auditoria summary { cursor: pointer; font-weight: 700; color: var(--primario); }
+details.auditoria[open] summary { margin-bottom: 12px; }
+ 
+/* ---------- Botones ---------- */
+.boton {
+    padding: 8px 14px;
+    border: 0;
+    border-radius: 6px;
+    background: var(--primario);
+    color: #FFFFFF;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+.boton:hover { background: var(--primario-oscuro); }
+.boton.secundario { background: #FFFFFF; color: var(--primario); border: 1px solid var(--primario); }
+.boton.secundario:hover { background: var(--primario-claro); }
+ 
+/* ---------- Pantallas pequeñas ---------- */
+@media (max-width: 900px) {
+    .cuerpo { flex-direction: column; padding: 14px; }
+    .lateral { position: static; width: 100%; flex: 1 1 auto; max-height: none; }
+    .cabecera { padding: 12px 14px; }
+}
+ 
+/* ---------- Impresión: solo la hoja de la historia clínica ---------- */
+@media print {
+    body { background: #FFFFFF; }
+    .cabecera, .lateral, .pie, .hoja-acciones, details.auditoria { display: none !important; }
+    .cuerpo { display: block; padding: 0; }
+    .hoja, .tarjeta { box-shadow: none; break-inside: avoid; }
+}
+/* Formulario dinámico de admisión */
+.seccion-formulario {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--linea, #d9e2ec);
+}
+
+.seccion-formulario h4 {
+  margin: 0 0 12px;
+  font-size: 15px;
+  color: var(--primario-oscuro, #0b3a47);
+}
+
+.grilla-campos {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px 16px;
+}
+
+.campo {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.campo-completo {
+  grid-column: 1 / -1;
+}
+
+.campo label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--texto, #1f2a37);
+}
+
+.campo input,
+.campo select,
+.campo textarea {
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid var(--linea, #cbd5e1);
+  border-radius: 6px;
+  font-family: inherit;
+  font-size: 14px;
+  background: var(--superficie, #ffffff);
+  color: var(--texto, #1f2a37);
+}
+
+.campo textarea {
+  resize: vertical;
+  min-height: 76px;
+}
+
+.btn-primario {
+  margin-top: 14px;
+  padding: 9px 16px;
+  border: none;
+  border-radius: 6px;
+  background: var(--primario, #0f4c5c);
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn-primario:hover {
+  background: var(--primario-oscuro, #0b3a47);
+}
+
+.mensaje-error {
+  margin: 10px 0 0;
+  font-size: 13px;
+  color: var(--alerta, #b71c1c);
+}
+/* Barra superior de acciones y orden del panel principal */
+.barra-acciones-superior {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-bottom: 14px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--linea, #d9e2ec);
+}
+
+/* Formulario dinámico de admisión */
+.seccion-formulario {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--linea, #d9e2ec);
+}
+
+.seccion-formulario h4 {
+  margin: 0 0 12px;
+  font-size: 15px;
+  color: var(--primario-oscuro, #0b3a47);
+}
+
+.grilla-campos {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px 16px;
+}
+
+.campo {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.campo-completo {
+  grid-column: 1 / -1;
+}
+
+.campo label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--texto, #1f2a37);
+}
+
+.campo input,
+.campo select,
+.campo textarea {
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid var(--linea, #cbd5e1);
+  border-radius: 6px;
+  font-family: inherit;
+  font-size: 14px;
+  background: var(--superficie, #ffffff);
+  color: var(--texto, #1f2a37);
+}
+
+.campo textarea {
+  resize: vertical;
+  min-height: 76px;
+}
+
+.btn-primario {
+  margin-top: 14px;
+  padding: 9px 16px;
+  border: none;
+  border-radius: 6px;
+  background: var(--primario, #0f4c5c);
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn-primario:hover {
+  background: var(--primario-oscuro, #0b3a47);
+}
+
+.mensaje-error {
+  margin: 10px 0 0;
+  font-size: 13px;
+  color: var(--alerta, #b71c1c);
+}
+/* Botones JSON y usuario en la parte superior de la página */
+.cabecera {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.barra-json-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.btn-barra-top {
+  padding: 6px 12px;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  background: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn-barra-top:hover {
+  background: rgba(255, 255, 255, 0.24);
+}
+
+/* Formulario dinámico de admisión */
+.seccion-formulario {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--linea, #d9e2ec);
+}
+
+.seccion-formulario h4 {
+  margin: 0 0 12px;
+  font-size: 15px;
+  color: var(--primario-oscuro, #0b3a47);
+}
+
+.grilla-campos {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px 16px;
+}
+
+.campo {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.campo-completo {
+  grid-column: 1 / -1;
+}
+
+.campo label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--texto, #1f2a37);
+}
+
+.campo input,
+.campo select,
+.campo textarea {
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid var(--linea, #cbd5e1);
+  border-radius: 6px;
+  font-family: inherit;
+  font-size: 14px;
+  background: var(--superficie, #ffffff);
+  color: var(--texto, #1f2a37);
+}
+
+.campo textarea {
+  resize: vertical;
+  min-height: 76px;
+}
+
+.btn-primario {
+  margin-top: 14px;
+  padding: 9px 16px;
+  border: none;
+  border-radius: 6px;
+  background: var(--primario, #0f4c5c);
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn-primario:hover {
+  background: var(--primario-oscuro, #0b3a47);
+}
+
+.mensaje-error {
+  margin: 10px 0 0;
+  font-size: 13px;
+  color: var(--alerta, #b71c1c);
+}
+/* Tarjeta de admisión con las 4 secciones y cuadrícula limpia */
+.tarjeta-admision-pagina {
+  margin-top: 14px;
+  margin-bottom: 18px;
+}
+
+.adm-seccion {
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid var(--linea);
+}
+
+.adm-seccion:first-child {
+  margin-top: 10px;
+  padding-top: 0;
+  border-top: 0;
+}
+
+.adm-seccion-titulo {
+  margin: 0 0 12px;
+  color: var(--primario-oscuro);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.adm-grilla {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 12px 16px;
+}
+
+.adm-campo {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+.adm-campo-completo {
+  grid-column: 1 / -1;
+}
+
+.adm-etiqueta {
+  color: var(--texto);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.adm-control {
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid var(--linea);
+  border-radius: 6px;
+  background: #ffffff;
+  color: var(--texto);
+  font: inherit;
+  font-size: 14px;
+  box-sizing: border-box;
+}
+
+.adm-textarea {
+  min-height: 76px;
+  resize: vertical;
+}
+
+.adm-error {
+  margin: 10px 0 0;
+  color: var(--alerta);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.adm-btn-guardar {
+  margin-top: 16px;
+  padding: 9px 18px;
+}
+/* Botones en la barra superior e insignia de cadena más compacta */
+.cabecera-derecha {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.acciones-barra-superior {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.btn-barra-superior {
+  padding: 5px 10px;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  background: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.2;
+  cursor: pointer;
+}
+
+.btn-barra-superior:hover {
+  background: rgba(255, 255, 255, 0.24);
+}
+
+#estado-cadena,
+.cabecera .estado-cadena {
+  padding: 4px 10px;
+  font-size: 11.5px;
+  line-height: 1.25;
+  border-radius: 999px;
+}
+.cabecera-derecha {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.acciones-barra-superior {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.btn-barra-superior {
+  padding: 5px 10px;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  background: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.2;
+  cursor: pointer;
+}
+
+.btn-barra-superior:hover {
+  background: rgba(255, 255, 255, 0.24);
+}
+
+#estado-cadena,
+.cabecera .estado-cadena {
+  padding: 3px 9px;
+  font-size: 11px;
+  line-height: 1.2;
+  border-radius: 999px;
+}.adm-grilla {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px 16px;
+  align-items: end;
+}
+
+@media (max-width: 1000px) {
+  .adm-grilla {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .adm-grilla {
+    grid-template-columns: 1fr;
+  }
+}
+
+.adm-campo {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 5px;
+  min-width: 0;
+  height: 100%;
+}
+
+.adm-etiqueta {
+  line-height: 1.25;
+}
+/* Grillas de antecedentes tipo ficha médica (texto + casilla a la derecha) */
+.adm-grilla-ficha {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px 18px;
+}
+
+@media (max-width: 1000px) {
+  .adm-grilla-ficha {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .adm-grilla-ficha {
+    grid-template-columns: 1fr;
+  }
+}
+
+.adm-item-ficha {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 6px 10px;
+  border: 1px solid var(--linea, #d9e2ec);
+  border-radius: 6px;
+  background: #ffffff;
+  font-size: 13.5px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.adm-item-ficha:hover {
+  background: var(--primario-claro, #e6f0f2);
+}
+
+.adm-item-ficha input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  flex: 0 0 auto;
+  cursor: pointer;
+}
+
+.adm-item-ficha input[type="checkbox"]:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.adm-item-ficha.deshabilitado {
+  opacity: 0.6;
+  background: #f8fafc;
+}
